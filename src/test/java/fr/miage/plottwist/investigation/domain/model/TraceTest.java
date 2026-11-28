@@ -49,4 +49,8 @@ class TraceTest {
 
     @Test
     void rejectsBlankLinkedFact() {
-        assertThatThrownBy(() ->
+        assertThatThrownBy(() -> trace(WHEN, "camera", "", null))
+                .isInstanceOf(InvalidTraceException.class)
+                .hasMessageContaining("linkedFact");
+    }
+}

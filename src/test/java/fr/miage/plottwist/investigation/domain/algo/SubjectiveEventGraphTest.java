@@ -18,6 +18,22 @@ class SubjectiveEventGraphTest {
                 UUID.randomUUID(), "#AF42", "Impossible", null, Instant.now(),
                 SubjectiveEvent.SubjectType.ALIBI, declarer, List.of()))
                 .isInstanceOf(IllegalArgumentException.class);
+
+        assertThatThrownBy(() -> new SubjectiveEvent(
+                UUID.randomUUID(), "#AF42", "Impossible", null, Instant.now(),
+                SubjectiveEvent.SubjectType.ALIBI, declarer,
+                List.of(declarer, UUID.randomUUID(), UUID.randomUUID(),
+                        UUID.randomUUID(), UUID.randomUUID())))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void rejectsAnEventWhenTheDeclarerIsNotAParticipant() {
+        assertThatThrownBy(() -> new SubjectiveEvent(
+                UUID.randomUUID(), "#AF42", "Impossible", null, Instant.now(),
+                SubjectiveEvent.SubjectType.ALIBI, UUID.randomUUID(),
+                List.of(UUID.randomUUID())))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

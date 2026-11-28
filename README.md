@@ -59,7 +59,7 @@ Base de données — PostgreSQL / Flyway
 
 Le choix du framework front et le découpage fin du modèle métier seront validés sur les premières features. La répartition nominative des 12 features et le socle préalable v0.0 sont détaillés dans le [dossier de lancement](doc/dossier-lancement.md). `GameSession` est le pivot du parcours joueur, sans remplacer les entités métier distinctes comme `Investigation`, les événements, les suspects et les indices.
 
-Un **squelette initial de packages Java** est présent dans `src/main/java/fr/miage/plottwist/`. Il sépare le domaine, les cas d’utilisation et les adaptateurs techniques selon une organisation inspirée de l’architecture hexagonale. Les packages ne contiennent pas encore de fonctionnalités métier ; le projet ne dispose pas encore de `pom.xml` ni d’un backend exécutable.
+Le backend F1 est implémenté dans `src/main/java/fr/miage/plottwist/investigation/` selon une organisation hexagonale. Il expose les profils et récits sous `/api/v1/f1`, persiste les données avec JPA/Flyway et construit le multigraphe JGraphT des déclarations.
 
 ## Structure du dépôt
 
@@ -121,7 +121,13 @@ Chaque version comprend quatre features attribuées nominativement et développ�
 
 ## Démarrage et tests
 
-Le dépôt est actuellement en phase de lancement : il contient le README, le dossier de lancement et un premier squelette de packages backend, mais pas encore d’implémentation applicative, de configuration Maven ni de scripts de démarrage et de tests. Les commandes de lancement seront ajoutées avec la mise en place du projet Java.
+Lancez l’application F1 avec :
+
+```bash
+mvn spring-boot:run
+```
+
+Puis ouvrez `http://localhost:8080/` pour l’interface web. Les tests se lancent avec `mvn test`.
 
 ## Usage de l’intelligence artificielle
 

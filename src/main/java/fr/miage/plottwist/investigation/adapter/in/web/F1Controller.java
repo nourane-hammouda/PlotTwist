@@ -5,6 +5,7 @@ import fr.miage.plottwist.investigation.domain.model.SubjectiveEvent;
 import fr.miage.plottwist.investigation.domain.model.SuspectProfile;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
@@ -85,10 +86,10 @@ public class F1Controller {
     public record CreateEventRequest(
             @NotBlank @Size(max = 160) String title,
             @Size(max = 2000) String description,
-            Instant occurredAt,
-            SubjectiveEvent.SubjectType subjectType,
-            UUID declaredBy,
-            @Size(min = 1, max = 4) List<UUID> participants) {}
+            @NotNull Instant occurredAt,
+            @NotNull SubjectiveEvent.SubjectType subjectType,
+            @NotNull UUID declaredBy,
+            @NotNull @Size(min = 1, max = 4) List<UUID> participants) {}
 
     public record SuspectProfileResponse(
             UUID id, String seed, String name, String role, String biography) {

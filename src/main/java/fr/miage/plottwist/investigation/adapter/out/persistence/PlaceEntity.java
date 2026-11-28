@@ -1,7 +1,6 @@
 package fr.miage.plottwist.investigation.adapter.out.persistence;
 
 import fr.miage.plottwist.investigation.domain.model.Place;
-import fr.miage.plottwist.investigation.domain.model.PlaceId;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -40,7 +39,7 @@ public class PlaceEntity {
 
     /** Convertit l'entité JPA en objet domaine. */
     public Place toDomain() {
-        return Place.of(PlaceId.of(id), name, floor, type);
+        return Place.of(id, name, floor, type);
     }
 
     /** Crée une entité JPA à partir d'un objet domaine. */

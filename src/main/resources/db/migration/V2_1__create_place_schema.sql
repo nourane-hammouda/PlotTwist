@@ -15,21 +15,15 @@ CREATE TABLE doorway (
     PRIMARY KEY (place_a_id, place_b_id)
 );
 
--- Données de démonstration : manoir victorien (7 pièces)
+-- Données de démonstration : le Théâtre des Astres, cohérent avec le front.
 INSERT INTO place (id, name, floor, type) VALUES
-    ('entree',      'Hall d''entrée',     0,  'circulation'),
-    ('salon',       'Grand Salon',        0,  'reception'),
-    ('cuisine',     'Cuisine',            0,  'service'),
-    ('bibliotheque','Bibliothèque',       1,  'prive'),
-    ('bureau',      'Bureau du maître',   1,  'prive'),
-    ('cave',        'Cave à vin',        -1,  'stockage'),
-    ('grenier',     'Grenier',            2,  'stockage');
+    ('r1', 'La scène',       0, 'lieu du drame'),
+    ('r2', 'Les coulisses',  0, 'accès réservé'),
+    ('r3', 'La loge 3',      1, 'loge des artistes'),
+    ('r4', 'La régie',       1, 'poste technique');
 
 INSERT INTO doorway (place_a_id, place_b_id, distance_metres) VALUES
-    ('entree',       'salon',        4.5),
-    ('entree',       'cuisine',      6.0),
-    ('salon',        'bibliotheque', 12.0),
-    ('salon',        'cave',         8.5),
-    ('bibliotheque', 'bureau',       3.0),
-    ('cuisine',      'cave',         5.0),
-    ('bureau',       'grenier',      7.0);
+    ('r1', 'r2', 5.5),
+    ('r2', 'r3', 4.0),
+    ('r2', 'r4', 8.5),
+    ('r3', 'r4', 6.0);

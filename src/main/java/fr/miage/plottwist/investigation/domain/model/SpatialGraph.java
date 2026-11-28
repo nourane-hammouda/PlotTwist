@@ -5,7 +5,6 @@ import org.jgrapht.alg.connectivity.ConnectivityInspector;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.SimpleWeightedGraph;
 
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -31,7 +30,7 @@ public class SpatialGraph {
         if (place == null) {
             throw new IllegalArgumentException("La pièce ne peut pas être nulle.");
         }
-        if (graph.containsVertex(place)) {
+        if (graph.vertexSet().stream().anyMatch(existing -> existing.id().equals(place.id()))) {
             throw new IllegalArgumentException("La pièce existe déjà : " + place.id());
         }
         graph.addVertex(place);
@@ -44,12 +43,12 @@ public class SpatialGraph {
      * @param to              pièce d'arrivée
      * @param distanceMetres  distance en mètres (doit être strictement positive)
      * @throws IllegalArgumentException si l'une des pièces est absente du graphe
-     * @throws IllegalStateException    si la distance est négative ou nulle
+        * @throws IllegalStateException    si la distance n'est pas finie ou n'est pas strictement positive
      */
     public void addDoorway(Place from, Place to, double distanceMetres) {
-        if (distanceMetres <= 0) {
+        if (!Double.isFinite(distanceMetres) || distanceMetres <= 0) {
             throw new IllegalStateException(
-                    "La distance doit être strictement positive, reçu : " + distanceMetres);
+                    "La distance doit être finie et strictement positive, reçu : " + distanceMetres);
         }
         if (!graph.containsVertex(from)) {
             throw new IllegalArgumentException("Pièce source absente du graphe : " + from.id());

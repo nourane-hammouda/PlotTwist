@@ -24,11 +24,11 @@ class SpatialGraphTest {
     void setUp() {
         graph = new SpatialGraph();
 
-        salon   = Place.of(PlaceId.of("salon"),   "Grand Salon",    0, "reception");
-        cuisine = Place.of(PlaceId.of("cuisine"),  "Cuisine",        0, "service");
-        bureau  = Place.of(PlaceId.of("bureau"),   "Bureau",         1, "prive");
-        cave    = Place.of(PlaceId.of("cave"),     "Cave",          -1, "stockage");
-        grenier = Place.of(PlaceId.of("grenier"),  "Grenier",        2, "stockage");
+        salon   = Place.of("salon",   "Grand Salon",    0, "reception");
+        cuisine = Place.of("cuisine", "Cuisine",        0, "service");
+        bureau  = Place.of("bureau",  "Bureau",         1, "prive");
+        cave    = Place.of("cave",    "Cave",          -1, "stockage");
+        grenier = Place.of("grenier", "Grenier",        2, "stockage");
     }
 
     // -------------------------------------------------------------------------
@@ -77,6 +77,23 @@ class SpatialGraphTest {
         assertThat(graph.isConnected()).isTrue();
     }
 
+    @Test
+    @DisplayName("Deux pièces ne peuvent pas partager le même identifiant")
+    void identifiantDuplique_leveException() {
+        graph.addPlace(salon);
+        Place autreSalon = Place.of("salon", "Autre Salon", 1, "prive");
+
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> graph.addPlace(autreSalon))
+                .withMessageContaining("salon");
+    }
+
+    @Test
+    @DisplayName("Une pièce au sous-sol peut avoir un étage négatif")
+    void sousSol_etageNegatifAutorise() {
+        assertThat(cave.floor()).isEqualTo(-1);
+    }
+
     // -------------------------------------------------------------------------
     // Distance négative
     // -------------------------------------------------------------------------
@@ -100,6 +117,18 @@ class SpatialGraphTest {
 
         assertThatIllegalStateException()
                 .isThrownBy(() -> graph.addDoorway(salon, cuisine, 0.0));
+    }
+
+    @Test
+    @DisplayName("Une distance non finie lève IllegalStateException")
+    void distanceNonFinie_leveException() {
+        graph.addPlace(salon);
+        graph.addPlace(cuisine);
+
+        assertThatIllegalStateException()
+                .isThrownBy(() -> graph.addDoorway(salon, cuisine, Double.NaN));
+        assertThatIllegalStateException()
+                .isThrownBy(() -> graph.addDoorway(salon, cuisine, Double.POSITIVE_INFINITY));
     }
 
     // -------------------------------------------------------------------------

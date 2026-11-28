@@ -121,7 +121,20 @@ Chaque version comprend quatre features attribuées nominativement et développ�
 
 ## Démarrage et tests
 
-Le dépôt est actuellement en phase de lancement : il contient le README, le dossier de lancement et un premier squelette de packages backend, mais pas encore d’implémentation applicative, de configuration Maven ni de scripts de démarrage et de tests. Les commandes de lancement seront ajoutées avec la mise en place du projet Java.
+Le backend utilise Java 21, Maven et PostgreSQL. Pour démarrer une base locale de démonstration avec Docker, puis le backend :
+
+```bash
+docker run --name plottwist-db -e POSTGRES_DB=plottwist -e POSTGRES_USER=plottwist -e POSTGRES_PASSWORD=plottwist -p 5432:5432 -d postgres:17
+mvn spring-boot:run
+```
+
+Flyway crée les tables et insère les données F2 au premier démarrage. Pour les tests :
+
+```bash
+mvn test
+```
+
+Le mode front connecté et son mode de démonstration sont décrits dans [front/README.md](front/README.md).
 
 ## Usage de l’intelligence artificielle
 

@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public record Trace(
         UUID id,
-        UUID sessionId,
+        String seed,
         TraceType type,
         Instant timestamp,
         String source,
@@ -16,7 +16,7 @@ public record Trace(
 
     public Trace {
         requirePresent(id, "id");
-        requirePresent(sessionId, "sessionId");
+        requirePresent(seed, "seed");
         requirePresent(type, "type");
         requirePresent(timestamp, "timestamp");
         requireNotBlank(source, "source");

@@ -21,7 +21,7 @@
 body { margin: 0; min-width: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; }
 button, input, select { font: inherit; }
 button { color: inherit; }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--amber-bright); outline-offset: 3px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--amber-bright); outline-offset: 3px; }
 .app-shell { display: flex; min-height: 100vh; }
 
 .sidebar { width: 246px; flex: 0 0 246px; min-height: 100vh; padding: 27px 18px 20px; display: flex; flex-direction: column; background: #151817; border-right: 1px solid var(--line-soft); }
@@ -195,6 +195,11 @@ h1 em { color: var(--amber-bright); font-weight: 500; }
 .clue-toolbar { display: flex; gap: 8px; padding: 13px 15px; border-bottom: 1px solid var(--line-soft); }
 .search-input { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #3c413b; border-radius: 3px; background: #151817; color: var(--ink); font-size: 10px; }
 .search-input::placeholder { color: #686e67; }
+.trace-form { display: grid; gap: 7px; padding: 15px; border-top: 1px solid var(--line-soft); }
+.trace-form .panel-heading { margin: 0 0 2px; padding: 0; border: 0; }
+.trace-form .field-label { margin: 5px 0 0; }
+.trace-form textarea.search-input { min-height: 74px; resize: vertical; }
+.trace-form .primary-button { justify-self: start; margin-top: 5px; }
 .clue-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 14px; }
 .clue-card { position: relative; min-height: 141px; padding: 13px; border: 1px solid #393e38; background: #1d211e; }
 .clue-card.collected { border-color: #65573e; background: #24231e; }

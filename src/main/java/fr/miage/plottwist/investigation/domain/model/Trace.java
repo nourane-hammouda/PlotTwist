@@ -16,7 +16,7 @@ public record Trace(
 
     public Trace {
         requirePresent(id, "id");
-        requirePresent(seed, "seed");
+        requireNotBlank(seed, "seed");
         requirePresent(type, "type");
         requirePresent(timestamp, "timestamp");
         requireNotBlank(source, "source");

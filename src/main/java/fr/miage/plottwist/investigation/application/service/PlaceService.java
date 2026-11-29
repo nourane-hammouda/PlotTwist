@@ -7,17 +7,12 @@ import fr.miage.plottwist.investigation.domain.exception.PlaceNotFoundException;
 import fr.miage.plottwist.investigation.domain.model.Place;
 import fr.miage.plottwist.investigation.domain.model.PlaceId;
 import fr.miage.plottwist.investigation.domain.model.SpatialGraph;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 
 /**
  * Service applicatif de la feature F2 — Plan des lieux et topologie.
  * Orchestre les ports sans contenir de logique métier (celle-ci est dans le domaine).
  */
-@Service
-@Transactional(readOnly = true)
 public class PlaceService implements PlaceQueryPort {
 
     private final PlacePersistencePort        placePersistencePort;

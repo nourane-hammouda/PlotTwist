@@ -66,6 +66,33 @@ class PlaceControllerTest {
     }
 
     @Test
+    void getPlace_returnsBadRequestForInvalidId() throws Exception {
+        when(placeQueryPort.getPlaceById(PlaceId.of("invalide")))
+                .thenThrow(new IllegalArgumentException("Identifiant invalide"));
+
+        mockMvc.perform(get("/api/v1/places/invalide"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getTopology_returnsDisconnectedGraph() throws Exception {
+        Place scene = Place.of("scene", "La scène", 0, "lieu du drame");
+        Place coulisses = Place.of("coulisses", "Les coulisses", 0, "accès réservé");
+        Place loge = Place.of("loge", "La loge", 1, "loge des artistes");
+        SpatialGraph graph = new SpatialGraph();
+        graph.addPlace(scene);
+        graph.addPlace(coulisses);
+        graph.addPlace(loge);
+        graph.addDoorway(scene, coulisses, 5.5);
+        when(placeQueryPort.loadSpatialGraph()).thenReturn(graph);
+
+        mockMvc.perform(get("/api/v1/places/topology"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nodes.length()").value(3))
+                .andExpect(jsonPath("$.connected").value(false));
+    }
+
+    @Test
     void getTopology_returnsNodesEdgesAndConnectivity() throws Exception {
         Place scene = Place.of("scene", "La scène", 0, "lieu du drame");
         Place coulisses = Place.of("coulisses", "Les coulisses", 0, "accès réservé");

@@ -22,7 +22,10 @@ import java.util.stream.Collectors;
  * </ul>
  */
 @RestController
-@CrossOrigin(origins = {"http://localhost:8000", "http://127.0.0.1:8000"})
+@CrossOrigin(origins = {
+    "http://localhost:8000", "http://127.0.0.1:8000",
+    "http://localhost:8001", "http://127.0.0.1:8001"
+})
 @RequestMapping("/api/v1/places")
 public class PlaceController {
 

@@ -59,6 +59,7 @@ Base de données — PostgreSQL / Flyway
 
 Le choix du framework front et le découpage fin du modèle métier seront validés sur les premières features. La répartition nominative des 12 features et le socle préalable v0.0 sont détaillés dans le [dossier de lancement](doc/dossier-lancement.md). `GameSession` est le pivot du parcours joueur, sans remplacer les entités métier distinctes comme `Investigation`, les événements, les suspects et les indices.
 
+Le backend est en cours de construction selon cette architecture hexagonale. La feature F4 contient le domaine de détection, les cas d’utilisation, les adaptateurs JPA et l’API REST ; les autres fonctionnalités restent à développer. Le projet utilise Maven, Java 21 et Spring Boot 3. La fixture F4 `#AF42` est stockée dans H2 et le front de démonstration est servi par Spring Boot.
 Le backend F1 est implémenté dans `src/main/java/fr/miage/plottwist/investigation/` selon une organisation hexagonale. Il expose les profils et récits sous `/api/v1/f1`, persiste les données avec JPA/Flyway et construit le multigraphe JGraphT des déclarations.
 
 ## Structure du dépôt
@@ -121,6 +122,15 @@ Chaque version comprend quatre features attribuées nominativement et développ�
 
 ## Démarrage et tests
 
+Avec Java 21 et Maven installés :
+
+```bash
+mvn spring-boot:run
+```
+
+Le front de démonstration est disponible sur <http://localhost:8080/>. L’API F4 utilise la fixture fixe `#AF42` : `GET /api/v1/f4/declarations` retourne les témoignages, `GET /api/v1/f4/conflicts` détecte les incohérences et `POST /api/v1/f4/accusations` compare deux déclarations et le menteur désigné à la vérité terrain. Le verdict retourné est booléen (`correct`).
+
+Pour exécuter les tests du domaine et de l’API :
 Le backend utilise Java 21, Maven et PostgreSQL. Pour démarrer une base locale de démonstration avec Docker, puis le backend :
 
 ```bash

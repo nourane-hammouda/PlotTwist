@@ -152,8 +152,8 @@
 
     <groupId>fr.miage</groupId>
     <artifactId>plottwist</artifactId>
-    <version>0.1.0-F1-SNAPSHOT</version>
-    <name>PlotTwist F1</name>
+    <version>0.1.0-F4-SNAPSHOT</version>
+    <name>PlotTwist F4</name>
 
     <properties>
         <java.version>21</java.version>
@@ -192,7 +192,6 @@
             <artifactId>jgrapht-core</artifactId>
             <version>${jgrapht.version}</version>
         </dependency>
-
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>

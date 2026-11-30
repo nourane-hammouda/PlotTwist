@@ -99,6 +99,8 @@ document.addEventListener("click", (event) => {
   }
   if (action === "back-to-plan") {
     api.update({ activeRoomId: null });
+  if (action === "retry-f1") {
+    renderSuspects(root, api.getState(), true);
     return;
   }
   if (action === "select-suspect") api.update({ selectedSuspect: id });

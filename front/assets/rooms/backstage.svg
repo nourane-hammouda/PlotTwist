@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Les coulisses</title>
+  <desc id="desc">Passage étroit derrière la scène, portants de costumes, caisses de décor et porte vers le plateau.</desc>
+  <defs>
+    <linearGradient id="walls" x2="0" y2="1"><stop stop-color="#3c3645"/><stop offset="1" stop-color="#786052"/></linearGradient>
+    <linearGradient id="hall" x2="0" y2="1"><stop stop-color="#a78968"/><stop offset="1" stop-color="#3d3440"/></linearGradient>
+    <linearGradient id="door" x2="1"><stop stop-color="#efc47e"/><stop offset="1" stop-color="#9c5d4f"/></linearGradient>
+    <radialGradient id="lamp"><stop stop-color="#fff1bb" stop-opacity=".8"/><stop offset="1" stop-color="#ffd982" stop-opacity="0"/></radialGradient>
+    <pattern id="wood" width="90" height="46" patternUnits="userSpaceOnUse"><path d="M0 1H90M0 45H90M45 1V45" fill="none" stroke="#342d37" stroke-opacity=".45" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="960" height="540" fill="#292634"/>
+  <path d="M0 0H960V330L603 298H356L0 330Z" fill="url(#walls)"/>
+  <path d="M0 0L356 100V299L0 366Z" fill="#635160"/>
+  <path d="M960 0L603 100V299L960 366Z" fill="#514453"/>
+  <path d="M356 100H603V300H356Z" fill="#252731" stroke="#bd9b70" stroke-width="7"/>
+  <path d="M375 119H584V280H375Z" fill="url(#door)"/>
+  <path d="M480 120V280" stroke="#704651" stroke-width="5"/>
+  <circle cx="565" cy="203" r="7" fill="#f7d88e"/>
+  <path d="M0 365L356 299H603L960 365V540H0Z" fill="url(#hall)"/>
+  <path d="M0 365L356 299H603L960 365V540H0Z" fill="url(#wood)"/>
+  <ellipse cx="482" cy="131" rx="172" ry="116" fill="url(#lamp)"/>
+  <path d="M60 236H351" stroke="#282730" stroke-width="13"/>
+  <path d="M80 247V401M329 247V355" stroke="#282730" stroke-width="9"/>
+  <path d="M117 245L89 298H145Z M176 245L148 299H205Z M238 245L210 298H270Z M292 245L264 296H322Z" fill="#bd665d" stroke="#e1b080" stroke-width="4"/>
+  <path d="M146 249L128 279M205 249L187 279M270 249L252 279" stroke="#f1d4a0" stroke-opacity=".7" stroke-width="4"/>
+  <path d="M672 330H816V444H672Z" fill="#987451" stroke="#4b3b39" stroke-width="8"/>
+  <path d="M684 344H804V388H684Z" fill="#c29b6d"/>
+  <path d="M690 403H800M698 416H789" stroke="#604b40" stroke-width="5"/>
+  <path d="M736 332V293H817V332" fill="#57454a" stroke="#392f3d" stroke-width="6"/>
+  <rect x="55" y="393" width="100" height="76" rx="4" fill="#ad8159" stroke="#4d3d3a" stroke-width="7"/>
+  <path d="M55 422H155M103 393V469" stroke="#6e5140" stroke-width="5"/>
+  <path d="M0 500H960" stroke="#e3bd83" stroke-width="3" stroke-opacity=".65"/>
+</svg>

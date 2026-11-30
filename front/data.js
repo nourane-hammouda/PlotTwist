@@ -18,10 +18,16 @@ export const investigation = {
     { from: "s4", to: "s5", kind: "Voisins", type: "solid" },
   ],
   rooms: [
-    { id: "r1", name: "La scène", type: "Lieu du drame", time: "22:14" },
-    { id: "r2", name: "Les coulisses", type: "Accès réservé", time: "22:08" },
-    { id: "r3", name: "La loge 3", type: "Loge des artistes", time: "21:52" },
-    { id: "r4", name: "La régie", type: "Poste technique", time: "22:11" },
+    { id: "r1", name: "La scène", floor: 0, type: "Lieu du drame", time: "22:14" },
+    { id: "r2", name: "Les coulisses", floor: 0, type: "Accès réservé", time: "22:08" },
+    { id: "r3", name: "La loge 3", floor: 1, type: "Loge des artistes", time: "21:52" },
+    { id: "r4", name: "La régie", floor: 1, type: "Poste technique", time: "22:11" },
+  ],
+  doorways: [
+    { fromId: "r1", toId: "r2", distanceMetres: 5.5 },
+    { fromId: "r2", toId: "r3", distanceMetres: 4.0 },
+    { fromId: "r2", toId: "r4", distanceMetres: 8.5 },
+    { fromId: "r3", toId: "r4", distanceMetres: 6.0 },
   ],
   events: [
     { time: "21:40", title: "Le dernier rappel", description: "La troupe salue. La salle est comble." },

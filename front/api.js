@@ -1,5 +1,5 @@
 const STORAGE_KEY = "plottwist.game-state";
-const API_BASE_URL = "/api/v1";
+const API_BASE_URL = new URLSearchParams(window.location.search).get("api") || "/api/v1";
 
 const initialState = {
   sessionId: "demo-0241",
@@ -8,6 +8,8 @@ const initialState = {
   selectedSuspect: "s1",
   selectedRoom: "r1",
   activeTab: "overview",
+  activeRoomId: null,
+  mapFloor: "all",
   interviewSuspect: "s2",
   interviewQuestion: "",
   accusation: null,
@@ -44,7 +46,8 @@ async function request(path, options = {}) {
     },
   });
   if (!response.ok) {
-    const body = await response.text();
+    const contentType = response.headers.get("Content-Type") ?? "";
+    const body = contentType.includes("application/json") ? await response.text() : "";
     throw new Error(`Erreur API ${response.status}${body ? ` : ${body}` : ""}`);
   }
   if (response.status === 204) return null;

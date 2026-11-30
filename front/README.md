@@ -1,22 +1,67 @@
 # Frontend PlotTwist
 
+Interface HTML, CSS et JavaScript natifs du **Bureau de l'enquêteur**. La vue
+« Lieux & chronologie » charge la topologie F2 depuis `GET /api/v1/places/topology`
+et affiche les pièces, les portes, leurs distances et la connexité. Chaque pièce
+ouvre une visite illustrée; les accès directs permettent de passer d’une salle à
+l’autre. Les illustrations originales sont dans `assets/rooms/`. Si l’API est
+indisponible, la topologie fictive reste visitable avec un indicateur clair.
+
+## Démonstration avec l'API
+
+Prérequis : Java 21, Maven, Docker et Python 3.
+
+1. Démarrer PostgreSQL depuis la racine du dépôt :
+
+  ```bash
+  docker run --name plottwist-db -e POSTGRES_DB=plottwist -e POSTGRES_USER=plottwist -e POSTGRES_PASSWORD=plottwist -p 5432:5432 -d postgres:17
+  ```
+
+2. Démarrer le backend dans un autre terminal. Flyway crée le schéma et les
+  données de démonstration au premier lancement :
+
+  ```bash
+  mvn spring-boot:run
+  ```
+
+3. Démarrer le front depuis la racine du dépôt :
+
+  ```bash
+  python3 -m http.server 8000
+  ```
+
+4. Ouvrir cette adresse, puis sélectionner « Chronologie » :
+  `http://localhost:8000/front/?api=http%3A%2F%2Flocalhost%3A8080%2Fapi%2Fv1`
+
+Pour lancer les tests Java : `mvn test`. L'API est également documentée dans
+Swagger à `http://localhost:8080/swagger-ui.html`.
+
+## Organisation
+
+- `api.js` : état de session, client HTTP et URL d'API configurable via `?api=`.
+- `data.js` : données fictives utilisées uniquement comme solution de secours.
+- `timeline-view.js` : plan interactif, visites de pièce et passages voisins.
+- `assets/rooms/` : illustrations SVG locales de la scène, des coulisses, de la
+  loge et de la régie.
+- `app.js` : navigation, chargement de la topologie et gestion des interactions.
+- `style.css` : design system partagé et styles responsive.
 Prototype navigable du **Bureau de l'enquêteur**, réalisé en HTML, CSS et
-JavaScript natifs pour visualiser les quatre premières features avant que le
-backend soit disponible. La démo utilise l'affaire fictive « La dernière
-représentation » et permet de parcourir le réseau des suspects, la carte et la
-chronologie, le carnet d'indices et le formulaire d'accusation.
+JavaScript natifs. L'onglet des suspects est connecté à la feature F1 du
+backend et affiche les profils ainsi que les récits subjectifs. Les autres vues
+restent basées sur la fixture locale « La dernière représentation ».
 
-## Lancer la démo
+## Lancer l'application
 
-Ouvrir `index.html` dans un navigateur récent. Comme les fichiers JavaScript
-utilisent des modules ES, certains navigateurs exigent un serveur HTTP local.
-Depuis la racine du dépôt, par exemple :
+Depuis la racine du dépôt, démarrer Spring Boot :
 
 ```bash
-python3 -m http.server 8000
+mvn spring-boot:run
 ```
 
-Puis ouvrir `http://localhost:8000/front/`.
+Puis ouvrir `http://localhost:8080/`. Le backend sert le front et fournit les
+endpoints F1. Un serveur statique, par exemple `python3 -m http.server 8000`,
+peut afficher le tableau de bord, mais l'onglet des suspects nécessite le
+backend sur la même origine.
 
 ## Organisation
 
@@ -24,6 +69,7 @@ Puis ouvrir `http://localhost:8000/front/`.
 - `api.js` : état de session persistant dans le navigateur et client HTTP
   centralisé sous `/api/v1`.
 - `data.js` : fixtures de démonstration des vues encore autonomes.
+- `data.js` : fixture locale utilisée par les vues encore en mode prototype.
 - `suspects-view.js`, `timeline-view.js`, `clues-view.js`,
   `verdict-view.js` : vues métier modulaires.
 - `app.js` et `index.html` : navigation, assemblage du dashboard et interactions.
@@ -36,3 +82,5 @@ la vue affiche une erreur et permet de réessayer au lieu de remplacer les
 réponses par des données fictives. Les autres vues utilisent encore les fixtures
 de `data.js`. `api.startSession()` illustre toujours le futur raccordement à
 `POST /api/v1/sessions`.
+L'onglet des suspects consomme `GET /api/v1/f1/profiles`,
+`GET /api/v1/f1/events` et `GET /api/v1/f1/graph` avec la graine `#AF42`.

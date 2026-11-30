@@ -13,6 +13,7 @@ let tracesLoading = false;
 let tracesError = "";
 let loadedTraceSeed = null;
 let loadingTraceSeed = null;
+let topologyState = { status: "idle", data: null, error: null };
 
 function showToast(message) {
   toast.textContent = message;
@@ -51,6 +52,28 @@ async function loadTraces() {
       render();
     }
   }
+function loadTopology() {
+  if (topologyState.status === "loading" || topologyState.status === "ready") return;
+  topologyState = { status: "loading", data: null, error: null };
+  render();
+
+  api.get("/places/topology")
+    .then((topology) => {
+      if (!Array.isArray(topology?.nodes) || !Array.isArray(topology?.edges)) {
+        throw new Error("La réponse API ne contient pas de topologie valide.");
+      }
+      topologyState = { status: "ready", data: topology, error: null };
+      const selectedRoomExists = topology.nodes.some(({ id }) => id === api.getState().selectedRoom);
+      if (!selectedRoomExists && topology.nodes.length > 0) {
+        api.update({ selectedRoom: topology.nodes[0].id });
+      } else {
+        render();
+      }
+    })
+    .catch((error) => {
+      topologyState = { status: "error", data: null, error };
+      render();
+    });
 }
 
 function renderOverview(state) {
@@ -88,6 +111,11 @@ function render() {
     tracesError,
     onSearch: (clueQuery) => api.update({ clueQuery }),
   });
+  else if (state.activeTab === "timeline") {
+    renderTimeline(root, state, topologyState);
+    if (topologyState.status === "idle") loadTopology();
+  }
+  else if (state.activeTab === "clues") renderClues(root, { ...state, onSearch: (clueQuery) => api.update({ clueQuery }) });
   else if (state.activeTab === "verdict") renderVerdict(root, state);
   else renderOverview(state);
 }
@@ -104,6 +132,23 @@ document.addEventListener("click", (event) => {
   if (action === "reload-traces") {
     loadedTraceSeed = null;
     void loadTraces();
+  if (action === "retry-topology") {
+    loadTopology();
+    return;
+  }
+  if (action === "select-floor") {
+    api.update({ mapFloor: id === "all" ? "all" : Number(id) });
+    return;
+  }
+  if (action === "enter-room") {
+    api.update({ selectedRoom: id, activeRoomId: id });
+    return;
+  }
+  if (action === "back-to-plan") {
+    api.update({ activeRoomId: null });
+  if (action === "retry-f1") {
+    renderSuspects(root, api.getState(), true);
+    return;
   }
   if (action === "select-suspect") api.update({ selectedSuspect: id });
   if (action === "select-room") api.update({ selectedRoom: id });
@@ -116,6 +161,14 @@ document.addEventListener("click", (event) => {
   }
   if (action === "ask-question") api.update({ interviewQuestion: id });
   if (action === "new-case") showToast("La génération d'une nouvelle affaire sera reliée à l'API.");
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const node = event.target.closest?.(".plan-room[data-action='enter-room']");
+  if (!node) return;
+  event.preventDefault();
+  node.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 });
 
 document.addEventListener("change", (event) => {

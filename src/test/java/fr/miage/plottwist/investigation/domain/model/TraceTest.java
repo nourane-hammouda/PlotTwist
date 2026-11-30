@@ -61,5 +61,11 @@ class TraceTest {
         assertThatThrownBy(() -> trace(SEED, WHEN, "camera", "", null))
                 .isInstanceOf(InvalidTraceException.class)
                 .hasMessageContaining("linkedFact");
+    } 
+        @Test
+    void rejectsBlankSeed() {
+        assertThatThrownBy(() -> trace("  ", WHEN, "camera", "fait", null))
+                .isInstanceOf(InvalidTraceException.class)
+                .hasMessageContaining("seed");
     }
-}
+}   

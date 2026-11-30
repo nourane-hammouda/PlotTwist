@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">La régie du théâtre</title>
+  <desc id="desc">Cabine sombre avec grande vitre sur la scène, consoles de lumière et écrans de contrôle.</desc>
+  <defs>
+    <linearGradient id="room" x2="0" y2="1"><stop stop-color="#202b3b"/><stop offset="1" stop-color="#384453"/></linearGradient>
+    <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#7fa8aa"/><stop offset="1" stop-color="#d4b68a"/></linearGradient>
+    <linearGradient id="desk" x2="0" y2="1"><stop stop-color="#514353"/><stop offset="1" stop-color="#282733"/></linearGradient>
+    <radialGradient id="stageLight"><stop stop-color="#ffe6a1" stop-opacity=".76"/><stop offset="1" stop-color="#ffe6a1" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#room)"/>
+  <path d="M0 0H960V68H0Z" fill="#151d29"/>
+  <path d="M80 73H880V354H80Z" fill="#151e2a" stroke="#b69b6b" stroke-width="12"/>
+  <rect x="101" y="94" width="758" height="239" fill="url(#glass)"/>
+  <path d="M101 94H859V333H101Z" fill="#344755" fill-opacity=".22"/>
+  <path d="M101 257H859V333H101Z" fill="#74495a"/>
+  <path d="M164 257H796L859 333H101Z" fill="#a97058"/>
+  <ellipse cx="468" cy="240" rx="190" ry="110" fill="url(#stageLight)"/>
+  <path d="M475 222V176M475 176L458 159M475 176L492 160" stroke="#282b35" stroke-width="6"/>
+  <path d="M101 335H859" stroke="#d5b57f" stroke-width="5"/>
+  <path d="M40 405Q469 308 920 407V480H40Z" fill="url(#desk)" stroke="#141923" stroke-width="9"/>
+  <path d="M62 413Q476 328 898 414" fill="none" stroke="#cf9d69" stroke-width="6"/>
+  <g stroke="#27323d" stroke-width="5">
+    <rect x="111" y="391" width="124" height="57" rx="6" fill="#9cc7b4"/>
+    <rect x="254" y="378" width="150" height="65" rx="6" fill="#a5c9c4"/>
+    <rect x="425" y="376" width="164" height="68" rx="6" fill="#d9b477"/>
+    <rect x="612" y="383" width="127" height="62" rx="6" fill="#93b9bd"/>
+    <rect x="760" y="395" width="99" height="55" rx="6" fill="#c77c68"/>
+  </g>
+  <g fill="#293947" stroke="#ead6a3" stroke-width="3"><circle cx="146" cy="420" r="8"/><circle cx="181" cy="420" r="8"/><circle cx="295" cy="408" r="8"/><circle cx="330" cy="408" r="8"/><circle cx="467" cy="405" r="8"/><circle cx="505" cy="405" r="8"/><circle cx="651" cy="412" r="8"/><circle cx="690" cy="412" r="8"/></g>
+  <path d="M0 495H960V540H0Z" fill="#171e29"/>
+  <path d="M84 500H876" stroke="#c6a36f" stroke-width="4" stroke-opacity=".65"/>
+</svg>

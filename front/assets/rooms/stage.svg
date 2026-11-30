@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">La scène du Théâtre des Astres</title>
+  <desc id="desc">Scène de théâtre vide, rideaux bordeaux, plancher de bois et faisceaux de projecteurs.</desc>
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#292535"/><stop offset="1" stop-color="#59404a"/></linearGradient>
+    <linearGradient id="curtain" x2="1"><stop stop-color="#57253f"/><stop offset=".22" stop-color="#a04456"/><stop offset=".5" stop-color="#6c2c48"/><stop offset=".78" stop-color="#a04456"/><stop offset="1" stop-color="#54243e"/></linearGradient>
+    <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#c38a5c"/><stop offset="1" stop-color="#714b3e"/></linearGradient>
+    <radialGradient id="spot"><stop stop-color="#fff5c3" stop-opacity=".62"/><stop offset="1" stop-color="#f7d985" stop-opacity="0"/></radialGradient>
+    <pattern id="boards" width="120" height="42" patternUnits="userSpaceOnUse"><path d="M0 1H120M0 41H120M60 1V41" fill="none" stroke="#593d39" stroke-opacity=".38" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="960" height="540" fill="url(#wall)"/>
+  <path d="M0 0H960V72H0Z" fill="#191923"/>
+  <path d="M72 71H888V324H72Z" fill="#252532" stroke="#c39c68" stroke-width="7"/>
+  <path d="M104 101H856V320H104Z" fill="#39404a"/>
+  <path d="M154 104V319M806 104V319" stroke="#d5b77c" stroke-opacity=".55" stroke-width="7"/>
+  <path d="M204 142H756V318H204Z" fill="#405158"/>
+  <path d="M204 142H756V318H204Z" fill="#78908a" fill-opacity=".16"/>
+  <path d="M0 54Q104 56 142 122V350Q76 345 0 385Z" fill="url(#curtain)"/>
+  <path d="M0 54Q45 74 42 356M53 62Q96 88 86 354M102 80Q137 111 128 348" fill="none" stroke="#d58179" stroke-opacity=".38" stroke-width="10"/>
+  <path d="M960 54Q856 56 818 122V350Q884 345 960 385Z" fill="url(#curtain)"/>
+  <path d="M960 54Q915 74 918 356M907 62Q864 88 874 354M858 80Q823 111 832 348" fill="none" stroke="#d58179" stroke-opacity=".38" stroke-width="10"/>
+  <path d="M64 318H896L1014 500H-54Z" fill="url(#floor)"/>
+  <path d="M64 318H896L1014 500H-54Z" fill="url(#boards)"/>
+  <path d="M64 318H896" stroke="#f1c982" stroke-width="8"/>
+  <path d="M312 88L450 319H310Z" fill="url(#spot)"/>
+  <path d="M648 88L510 319H650Z" fill="url(#spot)"/>
+  <ellipse cx="480" cy="333" rx="172" ry="45" fill="url(#spot)"/>
+  <g fill="#f5d98d"><path d="M274 72l22 10-19 14-22-10z"/><path d="M686 72l-22 10 19 14 22-10z"/><circle cx="480" cy="78" r="10"/></g>
+  <path d="M430 294H531V318H430Z" fill="#493643"/>
+  <path d="M448 260V294M514 260V294" stroke="#302a34" stroke-width="7"/>
+  <path d="M448 260Q481 245 514 260" fill="none" stroke="#d7b17b" stroke-width="6"/>
+  <path d="M481 250V193M481 193l-13-15M481 193l15-14" stroke="#272832" stroke-width="5"/>
+  <circle cx="481" cy="188" r="5" fill="#d5b77c"/>
+  <path d="M0 506H960V540H0Z" fill="#191923"/>
+  <path d="M0 505H960" stroke="#d5b77c" stroke-width="4"/>
+</svg>

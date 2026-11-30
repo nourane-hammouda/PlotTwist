@@ -121,6 +121,20 @@ Chaque version comprend quatre features attribuées nominativement et développ�
 
 ## Démarrage et tests
 
+Le backend utilise Java 21, Maven et PostgreSQL. Pour démarrer une base locale de démonstration avec Docker, puis le backend :
+
+```bash
+docker run --name plottwist-db -e POSTGRES_DB=plottwist -e POSTGRES_USER=plottwist -e POSTGRES_PASSWORD=plottwist -p 5432:5432 -d postgres:17
+mvn spring-boot:run
+```
+
+Flyway crée les tables et insère les données F2 au premier démarrage. Pour les tests :
+
+```bash
+mvn test
+```
+
+Le mode front connecté et son mode de démonstration sont décrits dans [front/README.md](front/README.md).
 Lancez l’application F1 avec :
 
 ```bash

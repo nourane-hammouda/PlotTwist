@@ -410,6 +410,19 @@ h1 em { color: var(--lime); font-style: normal; }
   .view-root { padding-top: 18px; }
   .right-column { grid-template-columns: 1fr; }
   .suspect-layout, .timeline-layout, .clue-layout, .interview-layout { grid-template-columns: 1fr; }
+  .place-toolbar { align-items: flex-start; flex-direction: column; }
+  .floor-tabs { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .place-stats { flex-wrap: wrap; gap: 9px 14px; white-space: normal; }
+  .place-detail { grid-template-columns: 1fr; gap: 12px; }
+  .room-tour-layout { grid-template-columns: 1fr; }
+  .room-tour-heading { align-items: flex-start; }
+  .room-tour-heading h2 { font-size: 23px; }
+  .room-interior-caption { align-items: flex-start; flex-direction: column; }
+  .place-map-frame { margin-right: 8px; margin-left: 8px; }
+  .place-board-heading { align-items: flex-start; flex-direction: column; padding: 15px 16px 9px; }
+  .map-legend { gap: 10px; }
+  .plan-scroll { max-height: 460px; }
+  .place-plan { min-width: 800px; }
   .main-footer { gap: 12px; font-size: 7px; }
 }
 @media (max-width: 460px) {

@@ -10,12 +10,72 @@ const toast = document.querySelector("#toast");
 let f4BoardData = null;
 let f4BoardRequestId = 0;
 let toastTimer;
+let traces = [];
+let tracesLoading = false;
+let tracesError = "";
+let loadedTraceSeed = null;
+let loadingTraceSeed = null;
+let topologyState = { status: "idle", data: null, error: null };
 
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("visible");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("visible"), 2600);
+}
+
+async function loadTraces() {
+  const seed = api.getState().seed;
+  if (loadedTraceSeed === seed || loadingTraceSeed === seed) return;
+
+  if (loadedTraceSeed !== seed) traces = [];
+  loadingTraceSeed = seed;
+  tracesLoading = true;
+  tracesError = "";
+  render();
+  try {
+    const result = await api.listTraces(seed);
+    if (api.getState().seed !== seed) return;
+    if (!Array.isArray(result)) throw new Error("La réponse des traces est invalide.");
+
+    traces = result;
+    loadedTraceSeed = seed;
+    const traceIds = new Set(traces.map((trace) => trace.id));
+    const discoveredClues = api.getState().discoveredClues.filter((id) => traceIds.has(id));
+    if (discoveredClues.length !== api.getState().discoveredClues.length) {
+      api.update({ discoveredClues });
+    }
+  } catch (error) {
+    if (api.getState().seed === seed) tracesError = error.message;
+  } finally {
+    if (loadingTraceSeed === seed) {
+      loadingTraceSeed = null;
+      tracesLoading = false;
+      render();
+    }
+  }
+function loadTopology() {
+  if (topologyState.status === "loading" || topologyState.status === "ready") return;
+  topologyState = { status: "loading", data: null, error: null };
+  render();
+
+  api.get("/places/topology")
+    .then((topology) => {
+      if (!Array.isArray(topology?.nodes) || !Array.isArray(topology?.edges)) {
+        throw new Error("La réponse API ne contient pas de topologie valide.");
+      }
+      topologyState = { status: "ready", data: topology, error: null };
+      const selectedRoomExists = topology.nodes.some(({ id }) => id === api.getState().selectedRoom);
+      if (!selectedRoomExists && topology.nodes.length > 0) {
+        api.update({ selectedRoom: topology.nodes[0].id });
+      } else {
+        render();
+      }
+    })
+    .catch((error) => {
+      topologyState = { status: "error", data: null, error };
+      render();
+    });
 }
 
 function renderOverview(state) {
@@ -53,6 +113,17 @@ function render() {
 
   if (state.activeTab === "suspects") renderSuspects(root, state);
   else if (state.activeTab === "timeline") renderTimeline(root, state);
+  else if (state.activeTab === "clues") renderClues(root, {
+    ...state,
+    traces,
+    tracesLoading,
+    tracesError,
+    onSearch: (clueQuery) => api.update({ clueQuery }),
+  });
+  else if (state.activeTab === "timeline") {
+    renderTimeline(root, state, topologyState);
+    if (topologyState.status === "idle") loadTopology();
+  }
   else if (state.activeTab === "clues") renderClues(root, { ...state, onSearch: (clueQuery) => api.update({ clueQuery }) });
   else if (state.activeTab === "verdict") {
     renderVerdict(root, state, f4BoardData);
@@ -128,9 +199,27 @@ document.addEventListener("click", (event) => {
   if (!target) return;
   if (target.dataset.tab) {
     api.update({ activeTab: target.dataset.tab });
+    if (target.dataset.tab === "clues") void loadTraces();
     return;
   }
   const { action, id } = target.dataset;
+  if (action === "reload-traces") {
+    loadedTraceSeed = null;
+    void loadTraces();
+  if (action === "retry-topology") {
+    loadTopology();
+    return;
+  }
+  if (action === "select-floor") {
+    api.update({ mapFloor: id === "all" ? "all" : Number(id) });
+    return;
+  }
+  if (action === "enter-room") {
+    api.update({ selectedRoom: id, activeRoomId: id });
+    return;
+  }
+  if (action === "back-to-plan") {
+    api.update({ activeRoomId: null });
   if (action === "retry-f1") {
     renderSuspects(root, api.getState(), true);
     return;
@@ -138,13 +227,21 @@ document.addEventListener("click", (event) => {
   if (action === "select-suspect") api.update({ selectedSuspect: id });
   if (action === "select-room") api.update({ selectedRoom: id });
   if (action === "collect-clue") {
-    const clue = investigation.clues.find((item) => item.id === id);
+    const clue = traces.find((item) => item.id === id);
     if (!api.getState().discoveredClues.includes(id)) {
       api.update({ discoveredClues: [...api.getState().discoveredClues, id] });
-      showToast(`Indice ajouté au carnet : ${clue.title}`);
+      showToast(`Indice ajouté au carnet : ${clue?.linkedFact ?? "trace matérielle"}`);
     }
   }
   if (action === "ask-question") api.update({ interviewQuestion: id });
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const node = event.target.closest?.(".plan-room[data-action='enter-room']");
+  if (!node) return;
+  event.preventDefault();
+  node.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 });
 
 document.addEventListener("change", (event) => {
@@ -152,6 +249,35 @@ document.addEventListener("change", (event) => {
 });
 
 document.addEventListener("submit", (event) => {
+  if (event.target.matches('[data-action="create-trace"]')) {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    const timestamp = new Date(form.get("timestamp"));
+    if (Number.isNaN(timestamp.getTime())) {
+      showToast("Indiquez une date et une heure valides.");
+      return;
+    }
+
+    const seed = api.getState().seed;
+    const traceRequest = {
+      type: form.get("type"),
+      timestamp: timestamp.toISOString(),
+      source: String(form.get("source")).trim(),
+      linkedFact: String(form.get("linkedFact")).trim(),
+      locationId: String(form.get("locationId")).trim() || null,
+    };
+    api.createTrace(seed, traceRequest).then((trace) => {
+      if (api.getState().seed !== seed) return;
+      traces = [...traces, trace].sort((left, right) => left.timestamp.localeCompare(right.timestamp));
+      loadedTraceSeed = seed;
+      tracesError = "";
+      render();
+      showToast("Trace matérielle enregistrée.");
+    }).catch((error) => {
+      showToast(`Impossible d'enregistrer la trace : ${error.message}`);
+    });
+    return;
+  }
   if (!event.target.matches('[data-action="accuse"]')) return;
   event.preventDefault();
   const form = new FormData(event.target);
@@ -203,3 +329,11 @@ async function initializeF4() {
 }
 
 initializeF4();
+api.subscribe((state) => {
+  render();
+  if (state.activeTab === "clues" && state.seed !== loadedTraceSeed && state.seed !== loadingTraceSeed) {
+    void loadTraces();
+  }
+});
+render();
+if (api.getState().activeTab === "clues") void loadTraces();

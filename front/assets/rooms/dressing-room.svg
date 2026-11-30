@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">La loge des artistes</title>
+  <desc id="desc">Loge chaleureuse avec miroir lumineux, table de maquillage, parfums et fauteuil rouge.</desc>
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#ead8cb"/><stop offset="1" stop-color="#c89083"/></linearGradient>
+    <linearGradient id="mirror" x2="0" y2="1"><stop stop-color="#b5d7d4"/><stop offset="1" stop-color="#e8eee1"/></linearGradient>
+    <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#c49a78"/><stop offset="1" stop-color="#815a50"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff5cf" stop-opacity=".72"/><stop offset="1" stop-color="#ffeab4" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#wall)"/>
+  <path d="M0 0H960V54H0Z" fill="#6b4256"/>
+  <path d="M62 54H898V367H62Z" fill="#e6c9b9"/>
+  <path d="M89 69H871V351H89Z" fill="none" stroke="#b27973" stroke-width="5"/>
+  <ellipse cx="360" cy="220" rx="273" ry="212" fill="url(#glow)"/>
+  <rect x="174" y="89" width="355" height="231" rx="54" fill="#765165" stroke="#f0d7a0" stroke-width="13"/>
+  <rect x="194" y="109" width="315" height="191" rx="40" fill="url(#mirror)"/>
+  <path d="M214 266Q319 129 478 164" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="13"/>
+  <g fill="#f7d98f" stroke="#fff2c5" stroke-width="4"><circle cx="198" cy="141" r="9"/><circle cx="198" cy="192" r="9"/><circle cx="198" cy="243" r="9"/><circle cx="250" cy="99" r="9"/><circle cx="308" cy="99" r="9"/><circle cx="366" cy="99" r="9"/><circle cx="424" cy="99" r="9"/><circle cx="481" cy="141" r="9"/><circle cx="481" cy="192" r="9"/><circle cx="481" cy="243" r="9"/></g>
+  <path d="M120 329H617V371H120Z" fill="#8c5a51"/>
+  <path d="M153 371V433M578 371V433" stroke="#573f43" stroke-width="14"/>
+  <path d="M190 328H538" stroke="#e5bc7b" stroke-width="7"/>
+  <rect x="233" y="295" width="25" height="31" rx="5" fill="#6c8c82"/><rect x="274" y="306" width="33" height="20" rx="5" fill="#c67b59"/><rect x="324" y="300" width="24" height="26" rx="5" fill="#e3c677"/>
+  <path d="M655 316Q659 253 729 253H800Q868 253 872 316V382H655Z" fill="#913c57" stroke="#63344c" stroke-width="8"/>
+  <path d="M655 317H872V366H655Z" fill="#b65667"/><path d="M682 376V451M844 376V451" stroke="#654650" stroke-width="13"/>
+  <path d="M0 402H960V540H0Z" fill="url(#floor)"/>
+  <path d="M0 426H960M0 477H960M0 528H960" stroke="#684b48" stroke-opacity=".38" stroke-width="4"/>
+  <path d="M0 401H960" stroke="#f2d6ad" stroke-width="8"/>
+</svg>

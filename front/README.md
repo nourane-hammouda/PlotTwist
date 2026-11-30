@@ -1,5 +1,50 @@
 # Frontend PlotTwist
 
+Interface HTML, CSS et JavaScript natifs du **Bureau de l'enquêteur**. La vue
+« Lieux & chronologie » charge la topologie F2 depuis `GET /api/v1/places/topology`
+et affiche les pièces, les portes, leurs distances et la connexité. Chaque pièce
+ouvre une visite illustrée; les accès directs permettent de passer d’une salle à
+l’autre. Les illustrations originales sont dans `assets/rooms/`. Si l’API est
+indisponible, la topologie fictive reste visitable avec un indicateur clair.
+
+## Démonstration avec l'API
+
+Prérequis : Java 21, Maven, Docker et Python 3.
+
+1. Démarrer PostgreSQL depuis la racine du dépôt :
+
+  ```bash
+  docker run --name plottwist-db -e POSTGRES_DB=plottwist -e POSTGRES_USER=plottwist -e POSTGRES_PASSWORD=plottwist -p 5432:5432 -d postgres:17
+  ```
+
+2. Démarrer le backend dans un autre terminal. Flyway crée le schéma et les
+  données de démonstration au premier lancement :
+
+  ```bash
+  mvn spring-boot:run
+  ```
+
+3. Démarrer le front depuis la racine du dépôt :
+
+  ```bash
+  python3 -m http.server 8000
+  ```
+
+4. Ouvrir cette adresse, puis sélectionner « Chronologie » :
+  `http://localhost:8000/front/?api=http%3A%2F%2Flocalhost%3A8080%2Fapi%2Fv1`
+
+Pour lancer les tests Java : `mvn test`. L'API est également documentée dans
+Swagger à `http://localhost:8080/swagger-ui.html`.
+
+## Organisation
+
+- `api.js` : état de session, client HTTP et URL d'API configurable via `?api=`.
+- `data.js` : données fictives utilisées uniquement comme solution de secours.
+- `timeline-view.js` : plan interactif, visites de pièce et passages voisins.
+- `assets/rooms/` : illustrations SVG locales de la scène, des coulisses, de la
+  loge et de la régie.
+- `app.js` : navigation, chargement de la topologie et gestion des interactions.
+- `style.css` : design system partagé et styles responsive.
 Prototype navigable du **Bureau de l'enquêteur**, réalisé en HTML, CSS et
 JavaScript natifs. La démo utilise l'affaire fictive « La dernière
 représentation » et permet de parcourir le réseau des suspects, la carte et la
@@ -29,6 +74,8 @@ endpoints F1 et F4.
   `f4-`.
 - `api.js` : état de session persistant dans le navigateur et client HTTP
   centralisé sous `/api/v1` pour les routes F1 et F4.
+  centralisé sous `/api/v1`.
+- `data.js` : fixtures de démonstration des vues encore autonomes.
 - `data.js` : fixture locale utilisée par les vues encore en mode prototype.
 - `suspects-view.js`, `timeline-view.js`, `clues-view.js`,
   `verdict-view.js` : vues métier modulaires.
@@ -39,5 +86,13 @@ F4 utilise la fixture fixe `#AF42`. Le tableau lit les déclarations avec
 `POST /api/v1/f4/accusations`. `GET /api/v1/f4/conflicts` reste disponible côté
 backend, mais le front ne le charge pas afin de ne pas révéler les réponses.
 
+La vue des indices utilise l'API F3 : `GET` et `POST
+/api/v1/f3/traces?seed=...`. Le seed est un paramètre de requête (par défaut
+`#AF42`) ; le corps JSON de création contient le type, l'horodatage ISO 8601,
+la source, le fait lié et éventuellement le lieu. Si l'API n'est pas disponible,
+la vue affiche une erreur et permet de réessayer au lieu de remplacer les
+réponses par des données fictives. Les autres vues utilisent encore les fixtures
+de `data.js`. `api.startSession()` illustre toujours le futur raccordement à
+`POST /api/v1/sessions`.
 L'onglet des suspects consomme `GET /api/v1/f1/profiles`,
 `GET /api/v1/f1/events` et `GET /api/v1/f1/graph` avec la graine `#AF42`.

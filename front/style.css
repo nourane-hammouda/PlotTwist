@@ -34,6 +34,7 @@ body {
 }
 button, input, select { font: inherit; }
 button { color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--amber-bright); outline-offset: 3px; }
 button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 3px solid var(--orange);
   outline-offset: 3px;
@@ -312,6 +313,13 @@ h1 em { color: var(--lime); font-style: normal; }
 
 .clue-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(240px, .65fr); gap: 15px; }
 .clue-toolbar { display: flex; gap: 8px; padding: 13px 15px; border-bottom: 1px solid var(--line-soft); }
+.search-input { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #3c413b; border-radius: 3px; background: #151817; color: var(--ink); font-size: 10px; }
+.search-input::placeholder { color: #686e67; }
+.trace-form { display: grid; gap: 7px; padding: 15px; border-top: 1px solid var(--line-soft); }
+.trace-form .panel-heading { margin: 0 0 2px; padding: 0; border: 0; }
+.trace-form .field-label { margin: 5px 0 0; }
+.trace-form textarea.search-input { min-height: 74px; resize: vertical; }
+.trace-form .primary-button { justify-self: start; margin-top: 5px; }
 .search-input { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #faf8f3; color: var(--ink); font-size: 10px; }
 .search-input::placeholder { color: #aaa5b7; }
 .clue-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 14px; }
@@ -410,6 +418,19 @@ h1 em { color: var(--lime); font-style: normal; }
   .view-root { padding-top: 18px; }
   .right-column { grid-template-columns: 1fr; }
   .suspect-layout, .timeline-layout, .clue-layout, .interview-layout { grid-template-columns: 1fr; }
+  .place-toolbar { align-items: flex-start; flex-direction: column; }
+  .floor-tabs { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .place-stats { flex-wrap: wrap; gap: 9px 14px; white-space: normal; }
+  .place-detail { grid-template-columns: 1fr; gap: 12px; }
+  .room-tour-layout { grid-template-columns: 1fr; }
+  .room-tour-heading { align-items: flex-start; }
+  .room-tour-heading h2 { font-size: 23px; }
+  .room-interior-caption { align-items: flex-start; flex-direction: column; }
+  .place-map-frame { margin-right: 8px; margin-left: 8px; }
+  .place-board-heading { align-items: flex-start; flex-direction: column; padding: 15px 16px 9px; }
+  .map-legend { gap: 10px; }
+  .plan-scroll { max-height: 460px; }
+  .place-plan { min-width: 800px; }
   .main-footer { gap: 12px; font-size: 7px; }
 }
 @media (max-width: 460px) {

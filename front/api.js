@@ -69,6 +69,15 @@ export const api = {
   post(path, body) {
     return request(path, { method: "POST", body: JSON.stringify(body) });
   },
+  listTraces(seed) {
+    return request(`/f3/traces?seed=${encodeURIComponent(seed)}`);
+  },
+  createTrace(seed, trace) {
+    return request(`/f3/traces?seed=${encodeURIComponent(seed)}`, {
+      method: "POST",
+      body: JSON.stringify(trace),
+    });
+  },
   async startSession(seed) {
     const session = await request("/sessions", {
       method: "POST",

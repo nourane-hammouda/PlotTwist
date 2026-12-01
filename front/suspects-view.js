@@ -176,7 +176,7 @@ function renderLoadedView(root, state) {
   root.innerHTML = `
     <header class="view-header">
       <div>
-        <span class="section-overline">01 / F1 · RÉCITS DÉCLARÉS</span>
+        <span class="section-overline">01 / RÉCITS DÉCLARÉS</span>
         <h2>Profils et déclarations</h2>
         <p>Les témoignages et les personnes qu’ils impliquent.</p>
       </div>

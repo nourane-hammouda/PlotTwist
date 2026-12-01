@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180mm" height="86.54mm" viewBox="0 0 1040 500" role="img" aria-labelledby="title desc">
+  <title id="title">F2 · Lieux — part IA estimée par compétence</title>
+  <desc id="desc">F2 · Lieux — part IA estimée par compétence. Estimations : idéation 15 %, conception 25 %, spécification 30 %, algorithmique 15 %, validation 25 %, code 85 %, tests 65 %, ci/cd 55 %, rédaction 55 %, débogage 75 %. Plafonds communs : idéation 30 %, conception 30 %, spécification 30 %, algorithmique 25 %, validation 25 %, code 90 %, tests 80 %, CI/CD 60 %, rédaction 60 %, débogage 60 %.</desc>
+  <style>
+    text { font-family: Inter, "Helvetica Neue", Arial, sans-serif; fill: #252a3b; }
+    .title { font-size: 23px; font-weight: 700; }
+    .section { font-size: 16px; font-weight: 700; letter-spacing: 1.3px; }
+    .label { font-size: 15px; font-weight: 600; }
+    .detail { font-size: 15px; fill: #555b70; }
+    .tick { font-size: 12px; fill: #73788a; }
+    .ring { fill: none; stroke: #dfe2ec; stroke-width: 1.5; }
+    .axis { stroke: #dfe2ec; stroke-width: 1.5; }
+    .split { stroke: #9b9daf; stroke-width: 2; stroke-dasharray: 5 6; }
+    .high { fill: #239d70; }
+    .low { fill: #6550d9; }
+    .goal { fill: #6550d9; fill-opacity: .08; stroke: #6550d9; stroke-width: 4; stroke-dasharray: 9 6; }
+    .actual { fill: #239d70; fill-opacity: .18; stroke: #239d70; stroke-width: 4; }
+  </style>
+
+  <text x="26" y="38" class="title">F2 · Lieux — part IA par compétence</text>
+  <path d="M180 75 A170 170 0 0 0 180 415 Z" fill="#eaf6f0"/>
+  <path d="M180 75 A170 170 0 0 1 180 415 Z" fill="#f0eefc"/>
+  <text x="76" y="72" class="section high">HAUT NIVEAU</text>
+  <text x="222" y="72" class="section low">BAS NIVEAU</text>
+
+  <circle cx="180" cy="245" r="34" class="ring"/>
+  <circle cx="180" cy="245" r="68" class="ring"/>
+  <circle cx="180" cy="245" r="102" class="ring"/>
+  <circle cx="180" cy="245" r="136" class="ring"/>
+  <circle cx="180" cy="245" r="170" class="ring"/>
+
+  <line x1="180" y1="245" x2="80" y2="107" class="axis"/>
+  <line x1="180" y1="245" x2="280" y2="107" class="axis"/>
+  <line x1="180" y1="245" x2="342" y2="192" class="axis"/>
+  <line x1="180" y1="245" x2="350" y2="245" class="axis"/>
+  <line x1="180" y1="245" x2="342" y2="298" class="axis"/>
+  <line x1="180" y1="245" x2="280" y2="383" class="axis"/>
+  <line x1="180" y1="245" x2="80" y2="383" class="axis"/>
+  <line x1="180" y1="245" x2="18" y2="298" class="axis"/>
+  <line x1="180" y1="245" x2="10" y2="245" class="axis"/>
+  <line x1="180" y1="245" x2="18" y2="192" class="axis"/>
+  <line x1="180" y1="67" x2="180" y2="423" class="split"/>
+
+  <polygon points="150,203.6 131.4,229.1 129,245 139.5,258.2 155,279.5 270,369.2 309.6,287.4 282,245 277.2,213.2 240,162.2" class="goal"/>
+  <polygon points="165.0,224.3 265.0,127.7 285.3,210.6 273.5,245.0 269.1,274.1 255.0,348.5 155.0,279.5 155.7,252.9 129.0,245.0 139.5,231.8" class="actual"/>
+
+  <text x="164" y="78" class="tick">100</text>
+  <text x="164" y="112" class="tick">80</text>
+  <text x="164" y="146" class="tick">60</text>
+  <text x="164" y="180" class="tick">40</text>
+  <text x="164" y="214" class="tick">20</text>
+  <text x="164" y="249" class="tick">0</text>
+  <text x="40" y="97" text-anchor="middle" class="label">Idéation</text>
+  <text x="305" y="97" text-anchor="middle" class="label">Code</text>
+  <text x="367" y="184" class="label">Tests</text>
+  <text x="363" y="250" class="label">CI/CD</text>
+  <text x="358" y="315" class="label">Rédaction</text>
+  <text x="294" y="410" text-anchor="middle" class="label">Débogage</text>
+  <text x="69" y="410" text-anchor="middle" class="label">Validation</text>
+  <text x="8" y="326" class="label">Algorithmique</text>
+  <text x="6" y="250" class="label">Spécification</text>
+  <text x="16" y="176" class="label">Conception</text>
+
+  <rect x="565" y="105" width="430" height="276" rx="18" fill="#ffffff" stroke="#e3e5ec" stroke-width="2"/>
+  <line x1="600" y1="146" x2="620" y2="146" stroke="#6550d9" stroke-width="4" stroke-dasharray="7 5"/>
+  <text x="632" y="152" class="detail">Plafond IA par compétence (Code : 90 %)</text>
+  <line x1="600" y1="180" x2="620" y2="180" stroke="#239d70" stroke-width="4"/>
+  <text x="632" y="186" class="detail">Estimation IA pour F2 · Lieux</text>
+  <text x="600" y="230" class="detail">Haut niveau : F2 22,0 % · plafond moyen 28 %</text>
+  <text x="600" y="264" class="detail">Bas niveau : F2 67,0 % · plafond moyen 70 %</text>
+  <text x="600" y="312" class="detail">Moyenne F2 : 44,5 %</text>
+  <text x="600" y="336" class="detail">Idéation 15 % · conception 25 % · spécification 30 %</text>
+  <text x="600" y="360" class="detail">Algorithmique 15 % · validation 25 % · code 85 %</text>
+  <text x="600" y="384" class="detail">Tests 65 % · CI/CD 55 % · rédaction 55 % · débogage 75 %</text>
+</svg>

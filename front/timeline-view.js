@@ -24,10 +24,10 @@ function roomImagePath(room) {
   return "./assets/rooms/dressing-room.svg";
 }
 
-function renderPlan(topology, selectedRoomId, activeFloor) {
-  const width = 1120;
+function renderPlan(topology, selectedRoomId, activeFloor, compact) {
+  const width = compact ? 520 : 1120;
   const rowHeight = 184;
-  const roomWidth = 214;
+  const roomWidth = compact ? 160 : 214;
   const roomHeight = 132;
   const nodes = [...topology.nodes].sort((a, b) => b.floor - a.floor || a.name.localeCompare(b.name, "fr"));
   const floors = [...new Set(nodes.map((node) => Number(node.floor)))].sort((a, b) => b - a);
@@ -47,11 +47,15 @@ function renderPlan(topology, selectedRoomId, activeFloor) {
 
   const floorBands = floors.map((floor, floorIndex) => {
     const y = 108 + floorIndex * rowHeight;
+    const bandTop = y - (compact ? 96 : 66);
+    const bandHeight = compact ? 156 : 132;
+    const labelY = y - (compact ? 72 : 43);
+    const countX = width - (compact ? 12 : 44);
     const isActive = activeFloor === "all" || Number(activeFloor) === floor;
     return `<g class="plan-floor ${isActive ? "" : "is-muted"}">
-      <rect class="plan-floor-band" x="22" y="${y - 66}" width="${width - 44}" height="132" rx="18" />
-      <text class="plan-floor-label" x="42" y="${y - 43}">${escapeHtml(floorLabel(floor))}</text>
-      <text class="plan-floor-count" x="${width - 44}" y="${y - 43}" text-anchor="end">${floors.length > 1 ? `NIVEAU ${floor > 0 ? `+${floor}` : floor}` : "PLAN DES LIEUX"}</text>
+      <rect class="plan-floor-band" x="22" y="${bandTop}" width="${width - 44}" height="${bandHeight}" rx="18" />
+      <text class="plan-floor-label" x="42" y="${labelY}">${escapeHtml(floorLabel(floor))}</text>
+      <text class="plan-floor-count" x="${countX}" y="${labelY}" text-anchor="end">${floors.length > 1 ? `NIVEAU ${floor > 0 ? `+${floor}` : floor}` : "PLAN DES LIEUX"}</text>
     </g>`;
   }).join("");
 
@@ -165,7 +169,7 @@ export function renderTimeline(root, state, topologyState) {
     <section class="place-experience">
       <div class="place-toolbar"><div class="floor-tabs" role="group" aria-label="Filtrer les niveaux">${floorTabs}</div><div class="place-stats"><span><strong>${topology.nodes.length}</strong> lieux</span><span><strong>${topology.edges.length}</strong> passages</span><span class="connectivity ${topology.connected ? "is-connected" : "is-disconnected"}"><i></i>${topology.connected ? "Connexe" : "À relier"}</span></div></div>
       <div class="place-board-heading"><div><span class="section-overline">PLAN INTERACTIF</span><h3>Le bâtiment</h3></div><div class="map-legend"><span><i class="legend-room"></i> Pièce</span><span><i class="legend-link"></i> Passage · distance</span></div></div>
-      <div class="place-map-frame">${renderPlan(topology, selectedRoom?.id, activeFloor)}</div>
+      <div class="place-map-frame">${renderPlan(topology, selectedRoom?.id, activeFloor, root.clientWidth < 860)}</div>
       <div class="place-footer"><div class="topology-status ${apiAvailable ? "is-live" : "is-demo"}" role="status"><span>${connectionMessage}</span>${apiAvailable ? "" : `<button type="button" data-action="retry-topology" ${topologyState.status === "loading" ? "disabled" : ""}>Réessayer</button>`}</div>
         ${selectedRoom ? `<aside class="place-detail"><div class="place-detail-main"><span class="section-overline">LIEU SÉLECTIONNÉ</span><h3>${escapeHtml(selectedRoom.name)}</h3><span>${escapeHtml(floorLabel(selectedRoom.floor))} · ${escapeHtml(selectedRoom.type)}</span></div><div class="place-neighbors"><span class="section-overline">ACCÈS DIRECTS</span><div>${neighbors.length ? neighbors.map((neighbor) => `<button type="button" class="neighbor-link" data-action="select-room" data-id="${escapeHtml(neighbor.id)}"><span>${escapeHtml(neighbor.name)}</span><strong>${Number.isFinite(neighbor.distance) ? `${neighbor.distance.toFixed(1)} m` : "?"}</strong></button>`).join("") : "<span class=\"no-neighbors\">Aucun passage direct.</span>"}</div></div></aside>` : ""}
       </div>

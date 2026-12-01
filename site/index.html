@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#292443" />
+    <meta
+      name="description"
+      content="PlotTwist v0.1.0 : quatre fonctionnalités pour enquêter, confronter les récits et faire émerger la vérité."
+    />
+    <title>PlotTwist — Dossier de lancement v0.1.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css?v=feature-details-2" />
+    <script type="module" src="./app.js?v=feature-details-2"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#accueil" aria-label="PlotTwist, accueil">
+        <span class="brand-mark" aria-hidden="true">P<span>.</span></span>
+        <span class="brand-word">PLOT<span>TWIST</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="#release">La release</a>
+        <a href="#features">Fonctionnalités</a>
+        <a href="#equipe">Équipe</a>
+        <a href="#ia">Contribution IA</a>
+        <a class="nav-document" href="../doc/dossier-lancement.pdf" target="_blank" rel="noreferrer">Dossier PDF ↗</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="accueil">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> DOSSIER DE LANCEMENT · MASTER 1 MIAGE</p>
+          <h1>Chaque récit cache<br />une autre <em>vérité.</em></h1>
+          <p class="hero-intro">
+            PlotTwist est un jeu d’enquête policière où les témoignages subjectifs,
+            les lieux et les preuves s’assemblent pour faire émerger une vérité objective.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-lime" href="#features">Explorer les 4 features <span>↓</span></a>
+            <a class="button button-quiet" href="../doc/dossier-lancement.pdf" target="_blank" rel="noreferrer">Lire le dossier complet ↗</a>
+          </div>
+          <div class="hero-meta" id="release">
+            <span class="release-pill"><span class="status-dot"></span> RELEASE <strong>v0.1.0</strong></span>
+            <span>1 décembre 2026</span>
+            <span>Graine de démonstration <strong>#AF42</strong></span>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Illustration abstraite d'une enquête temporelle">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="orbit orbit-three"></div>
+          <div class="hero-stamp"><span>CHRONO</span><strong>RASHŌMON</strong><span>UNE AFFAIRE · 4 RÉCITS</span></div>
+          <span class="orbit-node node-a">01</span>
+          <span class="orbit-node node-b">02</span>
+          <span class="orbit-node node-c">03</span>
+          <span class="orbit-node node-d">04</span>
+          <span class="hero-caption">LES FAITS NE RACONTENT<br />JAMAIS TOUTE L’HISTOIRE</span>
+        </div>
+        <div class="hero-bottom">
+          <span>UN JEU D’ENQUÊTE PROCÉDURALE</span>
+          <span>FRONT · API REST · BACK JAVA · POSTGRESQL</span>
+        </div>
+      </section>
+
+      <section class="intro-section section-wrap">
+        <div class="section-kicker">01 / LE CONCEPT</div>
+        <div class="intro-grid">
+          <h2>Un magnétoscope criminel.<br /><em>Quatre points de vue.</em></h2>
+          <div class="intro-body">
+            <p>
+              Inspiré de l’effet Rashōmon, PlotTwist confronte les versions
+              contradictoires des témoins. Le joueur explore les lieux, collecte
+              des traces matérielles et repère les incohérences pour reconstruire
+              le déroulement des faits.
+            </p>
+            <p>
+              La version <strong>v0.1.0</strong> livre la boucle d’enquête initiale :
+              profils et récits, topologie des lieux, preuves horodatées et première
+              validation des contradictions.
+            </p>
+          </div>
+        </div>
+        <div class="stat-strip">
+          <div><strong>04</strong><span>features verticales</span></div>
+          <div><strong>01</strong><span>graine reproductible</span></div>
+          <div><strong>10+</strong><span>compétences suivies</span></div>
+          <div><strong>100%</strong><span>décisions métier humaines</span></div>
+        </div>
+      </section>
+
+      <section class="features-section" id="features">
+        <div class="section-wrap">
+          <div class="section-kicker">02 / RELEASE v0.1.0</div>
+          <div class="section-heading">
+            <div>
+              <h2>Quatre features.<br /><em>Une enquête cohérente.</em></h2>
+            </div>
+            <p>Cliquez sur le bouton « Afficher plus de détails » de chaque carte pour découvrir son fonctionnement et sa contribution IA.</p>
+          </div>
+          <div class="feature-grid">
+            <article id="feature-card-f1" class="feature-card feature-f1" data-feature-index="0">
+              <div class="feature-topline"><span class="feature-code">01</span><span class="feature-kind">RÉCITS & RELATIONS</span></div>
+              <h3>Profils et récits déclarés</h3>
+              <p>Décrit les suspects et leurs événements subjectifs. Un multigraphe relie les personnes qui participent à un même récit, tout en respectant les contraintes d’arité.</p>
+              <div class="feature-tags"><span>Profils</span><span>Récits</span><span>JGraphT</span></div>
+              <div class="feature-card-footer">
+                <div class="feature-owner"><span class="owner-avatar">N</span><span><small>RESPONSABLE</small><strong>Nourane Hammouda</strong></span></div>
+                <button class="feature-card-action" type="button" aria-controls="feature-detail" aria-expanded="false" aria-label="Afficher plus de détails sur F1, Profils et récits déclarés">Afficher plus de détails <span aria-hidden="true">→</span></button>
+              </div>
+            </article>
+            <article id="feature-card-f2" class="feature-card feature-f2" data-feature-index="1">
+              <div class="feature-topline"><span class="feature-code">02</span><span class="feature-kind">ESPACE & CINÉMATIQUE</span></div>
+              <h3>Plan des lieux et topologie</h3>
+              <p>Modélise les pièces et les passages sous forme de graphe connexe. Le joueur inspecte les lieux, leurs étages, leurs voisins et les distances directes.</p>
+              <div class="feature-tags"><span>Pièces</span><span>Passages</span><span>Graphe</span></div>
+              <div class="feature-card-footer">
+                <div class="feature-owner"><span class="owner-avatar">C</span><span><small>RESPONSABLE</small><strong>Chaïma Mabrouki</strong></span></div>
+                <button class="feature-card-action" type="button" aria-controls="feature-detail" aria-expanded="false" aria-label="Afficher plus de détails sur F2, Plan des lieux et topologie">Afficher plus de détails <span aria-hidden="true">→</span></button>
+              </div>
+            </article>
+            <article id="feature-card-f3" class="feature-card feature-f3" data-feature-index="2">
+              <div class="feature-topline"><span class="feature-code">03</span><span class="feature-kind">PREUVES & CONFLITS</span></div>
+              <h3>Traces matérielles horodatées</h3>
+              <p>Enregistre les preuves physiques avec leur date, leur source, le fait associé et, si connu, le lieu. Ces éléments permettent de mettre les témoignages à l’épreuve.</p>
+              <div class="feature-tags"><span>Horodatage</span><span>Source</span><span>Fait lié</span></div>
+              <div class="feature-card-footer">
+                <div class="feature-owner"><span class="owner-avatar">O</span><span><small>RESPONSABLE</small><strong>Ornela Mothu</strong></span></div>
+                <button class="feature-card-action" type="button" aria-controls="feature-detail" aria-expanded="false" aria-label="Afficher plus de détails sur F3, Traces matérielles horodatées">Afficher plus de détails <span aria-hidden="true">→</span></button>
+              </div>
+            </article>
+            <article id="feature-card-f4" class="feature-card feature-f4" data-feature-index="3">
+              <div class="feature-topline"><span class="feature-code">04</span><span class="feature-kind">MAGNÉTOSCOPE & VERDICT</span></div>
+              <h3>Validation initiale d’incohérence</h3>
+              <p>Détecte un conflit entre déclarations et compare l’accusation du joueur à la vérité terrain. Le résultat indique si le menteur désigné est correct.</p>
+              <div class="feature-tags"><span>Déclarations</span><span>Conflit</span><span>Verdict</span></div>
+              <div class="feature-card-footer">
+                <div class="feature-owner"><span class="owner-avatar">Z</span><span><small>RESPONSABLE</small><strong>Zaineb BenMahmoud</strong></span></div>
+                <button class="feature-card-action" type="button" aria-controls="feature-detail" aria-expanded="false" aria-label="Afficher plus de détails sur F4, Validation initiale d’incohérence">Afficher plus de détails <span aria-hidden="true">→</span></button>
+              </div>
+            </article>
+          </div>
+          <section class="feature-detail" id="feature-detail" role="region" aria-live="polite" aria-labelledby="feature-detail-title" hidden></section>
+        </div>
+      </section>
+
+      <section class="approach-section section-wrap" id="equipe">
+        <div class="section-kicker">03 / ÉQUIPE & MÉTHODE</div>
+        <div class="approach-grid">
+          <div>
+            <h2>Une équipe,<br /><em>quatre responsabilités.</em></h2>
+            <p class="approach-copy">Les features s’intègrent dans un socle partagé et suivent le même flux : cadrage collectif, développement vertical, revue et recette.</p>
+          </div>
+          <div class="approach-steps">
+            <div class="approach-step"><span>01</span><div><strong>Cadrer ensemble</strong><p>Scénarios, contrats d’API et critères de validation communs.</p></div></div>
+            <div class="approach-step"><span>02</span><div><strong>Développer verticalement</strong><p>Chaque responsable construit sa feature à travers les couches nécessaires.</p></div></div>
+            <div class="approach-step"><span>03</span><div><strong>Relire et intégrer</strong><p>Pull requests revues par les pairs, tests et recette collective.</p></div></div>
+          </div>
+        </div>
+        <div class="stack-line"><span>STACK v0.1.0</span><span>Java 21</span><i></i><span>Spring Boot</span><i></i><span>PostgreSQL · Flyway</span><i></i><span>HTML · CSS · JavaScript</span></div>
+      </section>
+
+      <section class="ai-section" id="ia">
+        <div class="section-wrap">
+          <div class="section-kicker">04 / TRANSPARENCE</div>
+          <div class="section-heading ai-heading">
+            <div><h2>L’IA assiste.<br /><em>L’équipe décide.</em></h2></div>
+            <p>Estimation indicative des usages sur les quatre features, comparée aux plafonds d’équipe du dossier.</p>
+          </div>
+          <div class="ai-callout">
+            <span class="ai-callout-mark">i</span>
+            <p><strong>Estimations déclaratives de l’équipe.</strong> Les responsables ont estimé la contribution IA de chaque feature par compétence. Les moyennes sont arithmétiques et non pondérées par le temps passé; ce ne sont pas des mesures automatiques.</p>
+          </div>
+          <div class="ai-summary">
+            <div class="average-card">
+              <span class="section-kicker">MOYENNE ESTIMÉE v0.1.0</span>
+              <strong id="overall-average">—</strong>
+              <span>part IA moyenne sur les quatre features</span>
+            </div>
+            <div class="feature-average-list" id="feature-averages" aria-label="Moyenne estimée par feature"></div>
+          </div>
+          <div class="ai-grid">
+            <article class="chart-card">
+              <div class="card-heading"><div><span class="section-kicker">VUE D’ENSEMBLE</span><h3>Diagramme en araignée</h3></div><span class="chart-scale">ÉCHELLE 0–100 %</span></div>
+              <svg id="ia-chart" viewBox="0 0 760 560" role="img" aria-labelledby="chart-title chart-description">
+                <title id="chart-title">Part IA moyenne et plafonds par compétence</title>
+                <desc id="chart-description">Comparaison de l’estimation moyenne sur les quatre features avec les plafonds de l’équipe.</desc>
+              </svg>
+              <div class="chart-legend"><span><i class="legend-average"></i>Moyenne estimée des 4 features</span><span><i class="legend-cap"></i>Plafond équipe</span></div>
+            </article>
+            <article class="method-card">
+              <span class="section-kicker">GARDE-FOUS</span>
+              <h3>Une assistance<br />encadrée.</h3>
+              <ul>
+                <li>Conception métier et invariants décidés par les étudiantes.</li>
+                <li>Aucun LLM intégré à la logique du jeu.</li>
+                <li>Chaque proposition IA est relue, testée et comprise avant intégration.</li>
+                <li>La validation fonctionnelle reste humaine.</li>
+              </ul>
+              <div class="cap-note"><span>PLAFOND</span><strong>Un maximum par compétence</strong><p>Les plafonds sont conservés tels qu’indiqués dans le dossier de lancement.</p></div>
+            </article>
+          </div>
+          <div class="table-card">
+            <div class="card-heading table-heading"><div><span class="section-kicker">DÉTAIL DES ESTIMATIONS</span><h3>Contribution IA par compétence</h3></div><span class="table-unit">EN POURCENTAGE</span></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th scope="col">Compétence</th><th scope="col">Récits F1</th><th scope="col">Lieux F2</th><th scope="col">Traces F3</th><th scope="col">Verdict F4</th><th scope="col">Moyenne</th><th scope="col">Plafond</th></tr></thead>
+                <tbody id="ia-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pdf-section section-wrap" id="dossier">
+        <div class="section-kicker">05 / DOCUMENT COMPLET</div>
+        <div class="section-heading">
+          <div><h2>Le dossier<br /><em>à consulter.</em></h2></div>
+          <a class="button button-dark" href="../doc/dossier-lancement.pdf" target="_blank" rel="noreferrer">Ouvrir le PDF ↗</a>
+        </div>
+        <div class="pdf-frame">
+          <iframe
+            src="../doc/dossier-lancement.pdf#view=FitH"
+            title="Dossier de lancement PlotTwist en PDF"
+            loading="lazy"
+          ></iframe>
+        </div>
+        <p class="pdf-fallback">Le lecteur PDF n’apparaît pas ? <a href="../doc/dossier-lancement.pdf" target="_blank" rel="noreferrer">Ouvrir ou télécharger le dossier de lancement.</a></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand" href="#accueil"><span class="brand-mark" aria-hidden="true">P<span>.</span></span><span class="brand-word">PLOT<span>TWIST</span></span></a>
+      <span>DOSSIER DE LANCEMENT · RELEASE v0.1.0</span>
+      <a href="#accueil">Retour en haut ↑</a>
+    </footer>
+    <noscript><p class="noscript-note">Activez JavaScript pour afficher le graphique et le tableau des estimations IA.</p></noscript>
+  </body>
+</html>

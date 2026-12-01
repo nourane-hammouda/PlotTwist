@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="760" viewBox="0 0 1300 760" role="img" aria-labelledby="title description">
+  <title id="title">F3 — diagramme de classes</title>
+  <desc id="description">Architecture hexagonale de F3 : Trace et TraceType dans le domaine, F3UseCases, F3Service et TraceRepository dans l’application, contrôleur web et adaptateurs de persistance.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#68589c"/>
+    </marker>
+    <marker id="triangle" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#fffdf8" stroke="#68589c"/>
+    </marker>
+    <style>
+      text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;fill:#252a3b}
+      .title{font-size:27px;font-weight:700}
+      .lane{fill:#fffdf8;stroke:#e3dccf;stroke-width:2}
+      .lane-title{font-size:17px;font-weight:700;letter-spacing:1px;fill:#68589c}
+      .box{fill:#fff;stroke:#68589c;stroke-width:2}
+      .domain{fill:#f4f1ff;stroke:#68589c;stroke-width:2}
+      .infra{fill:#f4f8fa;stroke:#6684a8;stroke-width:2}
+      .head{font-size:19px;font-weight:700}
+      .stereo{font-size:13px;font-weight:700;fill:#68589c}
+      .field{font-size:14px}
+      .small{font-size:12px;fill:#555b70}
+      .divider{stroke:#ddd6ca;stroke-width:1.5}
+      .edge{fill:none;stroke:#68589c;stroke-width:2.2;marker-end:url(#arrow)}
+      .impl{fill:none;stroke:#68589c;stroke-width:2.2;stroke-dasharray:7 5;marker-end:url(#triangle)}
+      .label{font-size:12px;fill:#555b70}
+    </style>
+  </defs>
+  <rect width="1300" height="760" fill="#f7f3eb"/>
+  <text x="30" y="42" class="title">F3 · Traces matérielles — diagramme de classes</text>
+
+  <rect x="25" y="70" width="315" height="645" rx="14" class="lane"/>
+  <rect x="360" y="70" width="320" height="645" rx="14" class="lane"/>
+  <rect x="700" y="70" width="575" height="645" rx="14" class="lane"/>
+  <text x="45" y="103" class="lane-title">DOMAINE</text>
+  <text x="380" y="103" class="lane-title">APPLICATION</text>
+  <text x="720" y="103" class="lane-title">ADAPTATEURS ET PERSISTANCE</text>
+
+  <g>
+    <rect x="45" y="125" width="275" height="330" rx="10" class="domain"/>
+    <text x="62" y="151" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="62" y="180" class="head">Trace</text>
+    <line x1="45" y1="192" x2="320" y2="192" class="divider"/>
+    <text x="62" y="221" class="field">id : UUID</text>
+    <text x="62" y="248" class="field">seed : String</text>
+    <text x="62" y="275" class="field">type : TraceType</text>
+    <text x="62" y="302" class="field">timestamp : Instant</text>
+    <text x="62" y="329" class="field">source : String</text>
+    <text x="62" y="356" class="field">linkedFact : String</text>
+    <text x="62" y="383" class="field">locationId : String?</text>
+    <text x="62" y="426" class="small">Valide les champs requis et non blancs</text>
+  </g>
+  <g>
+    <rect x="45" y="485" width="275" height="150" rx="10" class="domain"/>
+    <text x="62" y="513" class="stereo">&lt;&lt;enum&gt;&gt;</text>
+    <text x="62" y="542" class="head">TraceType</text>
+    <line x1="45" y1="554" x2="320" y2="554" class="divider"/>
+    <text x="62" y="582" class="field">ACCESS_BADGE</text>
+    <text x="62" y="606" class="field">BROKEN_GLASS</text>
+    <text x="62" y="630" class="field">PHYSICAL_TRACE</text>
+  </g>
+
+  <g>
+    <rect x="380" y="125" width="280" height="155" rx="10" class="box"/>
+    <text x="397" y="152" class="stereo">&lt;&lt;port entrant&gt;&gt;</text>
+    <text x="397" y="181" class="head">F3UseCases</text>
+    <line x1="380" y1="193" x2="660" y2="193" class="divider"/>
+    <text x="397" y="222" class="field">createTrace(...)</text>
+    <text x="397" y="250" class="field">findTraces(seed)</text>
+  </g>
+  <g>
+    <rect x="380" y="320" width="280" height="145" rx="10" class="box"/>
+    <text x="397" y="347" class="stereo">&lt;&lt;service applicatif&gt;&gt;</text>
+    <text x="397" y="376" class="head">F3Service</text>
+    <line x1="380" y1="388" x2="660" y2="388" class="divider"/>
+    <text x="397" y="418" class="field">Crée et valide Trace</text>
+    <text x="397" y="446" class="field">Délègue la lecture/écriture</text>
+  </g>
+  <g>
+    <rect x="380" y="505" width="280" height="125" rx="10" class="box"/>
+    <text x="397" y="532" class="stereo">&lt;&lt;port sortant&gt;&gt;</text>
+    <text x="397" y="561" class="head">TraceRepository</text>
+    <line x1="380" y1="573" x2="660" y2="573" class="divider"/>
+    <text x="397" y="602" class="field">save · findBySeed</text>
+  </g>
+
+  <g>
+    <rect x="720" y="125" width="535" height="150" rx="10" class="box"/>
+    <text x="739" y="152" class="stereo">&lt;&lt;adaptateur entrant REST&gt;&gt;</text>
+    <text x="739" y="181" class="head">F3Controller</text>
+    <line x1="720" y1="193" x2="1255" y2="193" class="divider"/>
+    <text x="739" y="222" class="field">GET /api/v1/f3/traces · POST /api/v1/f3/traces</text>
+    <text x="739" y="250" class="small">Valide les paramètres et mappe CreateTraceRequest / TraceResponse</text>
+  </g>
+  <g>
+    <rect x="720" y="315" width="535" height="145" rx="10" class="infra"/>
+    <text x="739" y="342" class="stereo">&lt;&lt;adaptateur sortant&gt;&gt;</text>
+    <text x="739" y="371" class="head">SpringTraceRepository</text>
+    <line x1="720" y1="383" x2="1255" y2="383" class="divider"/>
+    <text x="739" y="413" class="field">Implémente TraceRepository · convertit Trace ↔ TraceEntity</text>
+    <text x="739" y="441" class="small">Trie les traces d’un seed par timestamp croissant</text>
+  </g>
+  <g>
+    <rect x="720" y="500" width="250" height="145" rx="10" class="infra"/>
+    <text x="738" y="527" class="stereo">&lt;&lt;entité JPA&gt;&gt;</text>
+    <text x="738" y="556" class="head">TraceEntity</text>
+    <line x1="720" y1="568" x2="970" y2="568" class="divider"/>
+    <text x="738" y="598" class="field">Mappe physical_trace</text>
+    <text x="738" y="626" class="small">Instant → occurred_at</text>
+  </g>
+  <g>
+    <rect x="990" y="500" width="265" height="145" rx="10" class="infra"/>
+    <text x="1008" y="527" class="stereo">&lt;&lt;Spring Data JPA&gt;&gt;</text>
+    <text x="1008" y="556" class="head">TraceJpaRepository</text>
+    <line x1="990" y1="568" x2="1255" y2="568" class="divider"/>
+    <text x="1008" y="598" class="field">JpaRepository&lt;TraceEntity, UUID&gt;</text>
+    <text x="1008" y="626" class="small">findBySeedOrderByTimestampAsc</text>
+  </g>
+  <g>
+    <rect x="720" y="675" width="535" height="28" rx="8" class="infra"/>
+    <text x="739" y="695" class="field">PostgreSQL / H2 · table physical_trace</text>
+  </g>
+
+  <path d="M720 205H660" class="edge"/>
+  <text x="666" y="192" class="label">appelle</text>
+  <path d="M520 320V280" class="impl"/>
+  <text x="528" y="305" class="label">implémente</text>
+  <path d="M520 465V505" class="edge"/>
+  <text x="528" y="491" class="label">utilise</text>
+  <path d="M720 390H690V568H660" class="impl"/>
+  <text x="690" y="480" class="label" transform="rotate(-90 690 480)">implémente</text>
+  <path d="M987 460V480H845V500" class="edge"/>
+  <path d="M970 573H990" class="edge"/>
+  <path d="M1122 645V675" class="edge"/>
+  <path d="M380 390C345 390 350 280 320 280" class="edge"/>
+  <text x="326" y="350" class="label">construit le modèle</text>
+
+  <text x="45" y="735" class="small">Les erreurs de domaine sont traduites en réponses HTTP 400 par F3ExceptionHandler.</text>
+</svg>

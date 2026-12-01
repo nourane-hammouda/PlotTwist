@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#68589c"/></marker>
+    <style>.title{font:700 24px sans-serif}.layer{font:700 13px monospace;fill:#68589c}.box{fill:#fffdf8;stroke:#6b57db;stroke-width:2}.box2{fill:#f4f1ff;stroke:#68589c;stroke-width:2}.text{font:500 15px sans-serif}.small{font:12px monospace}.line{fill:none;stroke:#68589c;stroke-width:2;marker-end:url(#arrow)}</style>
+  </defs>
+  <rect width="1000" height="620" fill="#f7f3eb"/>
+  <text x="500" y="42" text-anchor="middle" class="title">F2 - Plan des lieux et topologie</text>
+
+  <text x="40" y="78" class="layer">DOMAINE</text>
+  <rect x="40" y="92" width="210" height="130" rx="10" class="box"/><text x="145" y="118" text-anchor="middle" class="text">Place</text>
+  <line x1="55" y1="130" x2="235" y2="130" stroke="#ddd6ca"/><text x="55" y="150" class="small">- id: PlaceId</text><text x="55" y="172" class="small">- name: String</text><text x="55" y="194" class="small">- floor: int</text><text x="55" y="216" class="small">- type: String</text>
+
+  <rect x="280" y="92" width="210" height="130" rx="10" class="box"/><text x="385" y="118" text-anchor="middle" class="text">PlaceId</text>
+  <line x1="295" y1="130" x2="475" y2="130" stroke="#ddd6ca"/><text x="295" y="150" class="small">- value: String</text><text x="295" y="178" class="small">+ of(value)</text>
+
+  <rect x="520" y="92" width="440" height="130" rx="10" class="box"/><text x="740" y="118" text-anchor="middle" class="text">SpatialGraph</text>
+  <line x1="535" y1="130" x2="945" y2="130" stroke="#ddd6ca"/><text x="535" y="152" class="small">+ addPlace(place)</text><text x="535" y="174" class="small">+ addDoorway(from, to, distance)</text><text x="535" y="196" class="small">+ getAdjacentPlaces(id)</text><text x="535" y="218" class="small">+ isConnected()</text>
+
+  <text x="40" y="264" class="layer">APPLICATION</text>
+  <rect x="40" y="278" width="300" height="118" rx="10" class="box2"/><text x="190" y="304" text-anchor="middle" class="text">PlaceQueryPort</text>
+  <line x1="55" y1="316" x2="325" y2="316" stroke="#ddd6ca"/><text x="55" y="340" class="small">+ listAllPlaces()</text><text x="55" y="362" class="small">+ getPlaceById(id)</text><text x="55" y="384" class="small">+ loadSpatialGraph()</text>
+
+  <rect x="390" y="278" width="300" height="118" rx="10" class="box2"/><text x="540" y="304" text-anchor="middle" class="text">PlaceService</text>
+  <line x1="405" y1="316" x2="675" y2="316" stroke="#ddd6ca"/><text x="405" y="342" class="small">Orchestre les ports sortants</text><text x="405" y="364" class="small">aucune logique JPA/Spring</text><text x="405" y="386" class="small">dans le domaine pur</text>
+
+  <rect x="740" y="278" width="220" height="118" rx="10" class="box2"/><text x="850" y="304" text-anchor="middle" class="text">Ports sortants</text>
+  <line x1="755" y1="316" x2="945" y2="316" stroke="#ddd6ca"/><text x="755" y="340" class="small">PlacePersistencePort</text><text x="755" y="362" class="small">SpatialGraphPersistencePort</text>
+
+  <text x="40" y="438" class="layer">ADAPTATEURS</text>
+  <rect x="40" y="452" width="300" height="112" rx="10" class="box"/><text x="190" y="478" text-anchor="middle" class="text">PlaceController</text>
+  <line x1="55" y1="490" x2="325" y2="490" stroke="#ddd6ca"/><text x="55" y="514" class="small">GET /api/v1/places</text><text x="55" y="536" class="small">GET /api/v1/places/topology</text><text x="55" y="558" class="small">GET /api/v1/places/{id}</text>
+
+  <rect x="390" y="452" width="300" height="112" rx="10" class="box"/><text x="540" y="478" text-anchor="middle" class="text">PlacePersistenceAdapter</text>
+  <line x1="405" y1="490" x2="675" y2="490" stroke="#ddd6ca"/><text x="405" y="516" class="small">PlaceRepository</text><text x="405" y="538" class="small">DoorwayRepository</text>
+
+  <rect x="740" y="452" width="220" height="112" rx="10" class="box"/><text x="850" y="478" text-anchor="middle" class="text">PostgreSQL</text>
+  <line x1="755" y1="490" x2="945" y2="490" stroke="#ddd6ca"/><text x="755" y="516" class="small">place</text><text x="755" y="538" class="small">doorway</text>
+
+  <path d="M250 157H280" class="line"/><path d="M690 157H520" class="line"/><path d="M190 278V222" class="line"/><path d="M340 337H390" class="line"/><path d="M690 337H740" class="line"/><path d="M190 452V396" class="line"/><path d="M690 508H740" class="line"/>
+</svg>

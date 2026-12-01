@@ -1,7 +1,6 @@
 import { investigation } from "./data.js?v=f4-validation-1";
 
 const STORAGE_KEY = "plottwist.game-state";
-const API_BASE_URL = "/api/v1";
 const USE_MOCK = false;
 const API_BASE_URL = new URLSearchParams(window.location.search).get("api") || "/api/v1";
 
@@ -114,7 +113,7 @@ export const api = {
       const key = `${firstId}|${secondId}|${accusation.designatedLiarDeclarationId}`;
       const correct = investigation.f4ExpectedAccusations[key];
       if (typeof correct !== "boolean") {
-        throw new Error(`Aucune réponse de démo F4 pour l'accusation ${key}.`);
+        throw new Error(`Aucune réponse de démonstration pour l'accusation ${key}.`);
       }
       return { correct };
     }
@@ -124,9 +123,10 @@ export const api = {
       body: JSON.stringify(accusation),
     });
     if (!result || typeof result.correct !== "boolean") {
-      throw new Error("La réponse du serveur F4 doit contenir un verdict booléen.");
+      throw new Error("La réponse du serveur doit contenir un verdict booléen.");
     }
     return result;
+  },
   listTraces(seed) {
     return request(`/f3/traces?seed=${encodeURIComponent(seed)}`);
   },

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="570" viewBox="0 0 1500 570" role="img" aria-labelledby="title description">
+  <title id="title">Schéma relationnel F1</title>
+  <desc id="description">Trois tables : suspect_profile, subjective_event et subjective_event_participant. Les récits référencent un déclarant et la table de jointure relie les événements à leurs participants.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#59627a"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Helvetica Neue", Arial, sans-serif; fill: #252a3b; }
+      .title { font-size: 34px; font-weight: 700; }
+      .table { fill: #fff; stroke: #6550d9; stroke-width: 2.5; }
+      .join { fill: #fff; stroke: #239d70; stroke-width: 2.5; }
+      .head { font-size: 23px; font-weight: 700; }
+      .field { font-size: 19px; }
+      .key { font-size: 15px; font-weight: 700; fill: #6550d9; }
+      .divider { stroke: #dfe2ec; stroke-width: 1.5; }
+      .edge { fill: none; stroke: #59627a; stroke-width: 2.5; marker-end: url(#arrow); }
+      .label { font-size: 16px; fill: #555b70; }
+      .note { font-size: 17px; fill: #555b70; }
+    </style>
+  </defs>
+  <text x="35" y="48" class="title">F1 · Schéma relationnel</text>
+
+  <g>
+    <rect x="45" y="115" width="370" height="330" rx="12" class="table"/>
+    <text x="70" y="155" class="head">suspect_profile</text>
+    <line x1="45" y1="170" x2="415" y2="170" class="divider"/>
+    <text x="70" y="205" class="key">PK</text><text x="120" y="205" class="field">id UUID</text>
+    <text x="120" y="243" class="field">seed VARCHAR(16)</text>
+    <text x="120" y="281" class="field">name VARCHAR(120)</text>
+    <text x="120" y="319" class="field">role VARCHAR(120)</text>
+    <text x="120" y="357" class="field">biography VARCHAR(1000)</text>
+    <text x="70" y="415" class="note">Profil d’un suspect par enquête</text>
+  </g>
+
+  <g>
+    <rect x="555" y="115" width="440" height="365" rx="12" class="table"/>
+    <text x="580" y="155" class="head">subjective_event</text>
+    <line x1="555" y1="170" x2="995" y2="170" class="divider"/>
+    <text x="580" y="205" class="key">PK</text><text x="630" y="205" class="field">id UUID</text>
+    <text x="630" y="243" class="field">seed VARCHAR(16)</text>
+    <text x="630" y="281" class="field">title VARCHAR(160)</text>
+    <text x="630" y="319" class="field">description VARCHAR(2000)</text>
+    <text x="630" y="357" class="field">occurred_at TIMESTAMPTZ</text>
+    <text x="630" y="395" class="field">subject_type VARCHAR(32)</text>
+    <text x="580" y="433" class="key">FK</text><text x="630" y="433" class="field">declared_by UUID</text>
+    <text x="580" y="465" class="note">Le déclarant est un profil existant</text>
+  </g>
+
+  <g>
+    <rect x="1135" y="115" width="330" height="285" rx="12" class="join"/>
+    <text x="1160" y="155" class="head">subjective_event_</text>
+    <text x="1160" y="184" class="head">participant</text>
+    <line x1="1135" y1="198" x2="1465" y2="198" class="divider"/>
+    <text x="1160" y="235" class="key">PK, FK</text><text x="1240" y="235" class="field">event_id UUID</text>
+    <text x="1160" y="273" class="key">PK, FK</text><text x="1240" y="273" class="field">suspect_id UUID</text>
+    <text x="1160" y="325" class="note">Clé primaire composée</text>
+    <text x="1160" y="353" class="note">(event_id, suspect_id)</text>
+  </g>
+
+  <path d="M415 260 C475 260 500 260 555 260" class="edge"/>
+  <text x="425" y="240" class="label">1 profil déclarant → 0..n récits</text>
+  <path d="M995 315 C1050 315 1080 315 1135 315" class="edge"/>
+  <text x="1005" y="294" class="label">1 récit → 1..4 participants</text>
+  <path d="M415 390 C700 535 960 535 1135 365" class="edge"/>
+  <text x="645" y="530" class="label">1 profil → 0..n participations</text>
+
+  <text x="45" y="545" class="note">Les clés étrangères garantissent l’existence des références ; la cohérence de graine est vérifiée par le service applicatif.</text>
+</svg>

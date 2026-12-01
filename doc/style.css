@@ -60,6 +60,31 @@ h2 {
   font-size: 9.5pt;
 }
 
+.feature-sheet {
+  break-before: page;
+}
+
+.feature-sheet-last {
+  break-after: page;
+}
+
+.feature-sheet h2 {
+  margin: 0 0 2mm;
+  font-size: 14pt;
+  color: #1b1f2e;
+}
+
+.feature-sheet p {
+  margin-bottom: 2mm;
+}
+
+.feature-sheet .feature-radar {
+  width: 100%;
+  max-height: 87mm;
+  margin: 2mm auto 0;
+  break-inside: avoid;
+}
+
 #protocole-ia {
   break-before: page;
 }

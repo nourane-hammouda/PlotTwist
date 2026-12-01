@@ -138,7 +138,7 @@ function f4VhsMarkup(board) {
     <section class="f4-vhs" aria-labelledby="f4-vhs-title" data-f4-vhs>
       <div class="f4-vhs-heading">
         <div>
-          <span class="f4-vhs-kicker">F4 / ARCHIVES VIDÉO</span>
+          <span class="f4-vhs-kicker">ARCHIVES VIDÉO</span>
           <h2 class="f4-vhs-title" id="f4-vhs-title">Magnétoscope des témoignages</h2>
         </div>
         <div class="f4-vhs-timecode">
@@ -296,7 +296,7 @@ function f4BoardMarkup(state, board) {
     return `
       <section class="f4-board-shell" aria-labelledby="f4-board-title">
         <h2 class="f4-board-title" id="f4-board-title">Tableau des déclarations</h2>
-        <p class="f4-board-status" role="status" aria-live="polite">Chargement des fiches F4…</p>
+        <p class="f4-board-status" role="status" aria-live="polite">Chargement des fiches…</p>
       </section>`;
   }
 
@@ -334,7 +334,7 @@ function f4BoardMarkup(state, board) {
     <section class="f4-board-shell" aria-labelledby="f4-board-title">
       <div class="f4-board-heading">
         <div>
-          <span class="f4-board-kicker">F4 / DOSSIER DES TÉMOIGNAGES</span>
+          <span class="f4-board-kicker">DOSSIER DES TÉMOIGNAGES</span>
           <h2 class="f4-board-title" id="f4-board-title">Reliez les versions contradictoires</h2>
           <p class="f4-board-instructions" id="f4-board-instructions">
             Reliez deux fiches, puis désignez celle qui ment. Au clavier : Entrée sur la première fiche, puis sur la seconde.
@@ -357,7 +357,7 @@ function f4BoardMarkup(state, board) {
 function f4CaseMarkup() {
   return `
     <section class="f4-case-brief" aria-labelledby="f4-case-title">
-      <span class="f4-board-kicker">FIXTURE F4 · ${data.seed}</span>
+      <span class="f4-board-kicker">FIXTURE · ${data.seed}</span>
       <h3 id="f4-case-title">${data.title}</h3>
       <p>Reliez les déclarations incompatibles et désignez celle qui ment.</p>
     </section>`;

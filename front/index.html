@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f5f0e7" />
+    <meta name="theme-color" content="#171319" />
     <meta
       name="description"
       content="PlotTwist — un bureau d'enquête immersif pour résoudre des affaires générées."
@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./style.css?v=places-layout-3" />
+    <link rel="stylesheet" href="./style.css?v=theatre-noir-1" />
     <link rel="stylesheet" href="./f4-board.css?v=f4-validation-1" />
   </head>
   <body>
@@ -91,8 +91,16 @@
         <div class="case-meta">
           <span><span class="meta-icon">◷</span> Il y a 2 heures</span>
           <span><span class="meta-icon">⌖</span> Paris, 9ᵉ arrondissement</span>
-          <span><span class="meta-icon">♧</span> Fixture vérifiée</span>
+          <span><span class="meta-icon">♧</span> Dossier fictif</span>
         </div>
+
+        <nav class="investigation-guide" aria-label="Guide de l'enquête">
+          <span class="guide-heading"><span class="guide-spark">✦</span> PREMIÈRE ENQUÊTE ? <small>Suivez les pistes</small></span>
+          <button type="button" data-tab="timeline"><span>01</span> Explorer les lieux <b>→</b></button>
+          <button type="button" data-tab="suspects"><span>02</span> Rencontrer les suspects <b>→</b></button>
+          <button type="button" data-tab="clues"><span>03</span> Rassembler les indices <b>→</b></button>
+          <button type="button" data-tab="verdict"><span>04</span> Résoudre l'affaire <b>✦</b></button>
+        </nav>
 
         <div class="tab-strip" role="tablist" aria-label="Sections du dossier">
           <button class="tab-button active" type="button" role="tab" aria-selected="true" data-tab="overview">Le dossier</button>

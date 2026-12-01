@@ -1,13 +1,21 @@
-import { api } from "./api.js";
-import { investigation } from "./data.js";
-import { renderSuspects } from "./suspects-view.js";
-import { renderTimeline } from "./timeline-view.js";
+import { api } from "./api.js?v=f4-validation-1";
+import { investigation } from "./data.js?v=f4-validation-1";
+import { renderSuspects } from "./suspects-view.js?v=feature-labels-2";
+import { renderTimeline } from "./timeline-view.js?v=places-layout-3";
 import { renderClues } from "./clues-view.js";
-import { renderVerdict } from "./verdict-view.js";
+import { bindF4BoardInteractions, renderVerdict } from "./verdict-view.js?v=feature-labels-2";
 
 const root = document.querySelector("#view-root");
 const toast = document.querySelector("#toast");
+let f4BoardData = null;
+let f4BoardRequestId = 0;
 let toastTimer;
+let traces = [];
+let tracesLoading = false;
+let tracesError = "";
+let loadedTraceSeed = null;
+let loadingTraceSeed = null;
+let topologyState = { status: "idle", data: null, error: null };
 
 function showToast(message) {
   toast.textContent = message;
@@ -16,14 +24,77 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove("visible"), 2600);
 }
 
+async function loadTraces() {
+  const seed = api.getState().seed;
+  if (loadedTraceSeed === seed || loadingTraceSeed === seed) return;
+
+  if (loadedTraceSeed !== seed) traces = [];
+  loadingTraceSeed = seed;
+  tracesLoading = true;
+  tracesError = "";
+  render();
+  try {
+    const result = await api.listTraces(seed);
+    if (api.getState().seed !== seed) return;
+    if (!Array.isArray(result)) throw new Error("La réponse des traces est invalide.");
+
+    traces = result;
+    loadedTraceSeed = seed;
+    const traceIds = new Set(traces.map((trace) => trace.id));
+    const discoveredClues = api.getState().discoveredClues.filter((id) => traceIds.has(id));
+    if (discoveredClues.length !== api.getState().discoveredClues.length) {
+      api.update({ discoveredClues });
+    }
+  } catch (error) {
+    if (api.getState().seed === seed) tracesError = error.message;
+  } finally {
+    if (loadingTraceSeed === seed) {
+      loadingTraceSeed = null;
+      tracesLoading = false;
+      render();
+    }
+  }
+}
+
+function loadTopology() {
+  if (topologyState.status === "loading" || topologyState.status === "ready") return;
+  topologyState = { status: "loading", data: null, error: null };
+  render();
+
+  api.get("/places/topology")
+    .then((topology) => {
+      if (!Array.isArray(topology?.nodes) || !Array.isArray(topology?.edges)) {
+        throw new Error("La réponse API ne contient pas de topologie valide.");
+      }
+      topologyState = { status: "ready", data: topology, error: null };
+      const selectedRoomExists = topology.nodes.some(({ id }) => id === api.getState().selectedRoom);
+      if (!selectedRoomExists && topology.nodes.length > 0) {
+        api.update({ selectedRoom: topology.nodes[0].id });
+      } else {
+        render();
+      }
+    })
+    .catch((error) => {
+      topologyState = { status: "error", data: null, error };
+      render();
+    });
+}
+
 function renderOverview(state) {
   const count = state.discoveredClues.length;
   const faces = investigation.suspects.map((suspect) => `<span class="face" title="${suspect.name}">${suspect.initial.slice(0, 1)}</span>`).join("");
+  const f4Preview = f4BoardData
+    ? `<p class="f4-overview-copy">Reliez deux déclarations et désignez celle qui ment pour vérifier votre déduction.</p>`
+    : `<p class="f4-board-loading" role="status">Chargement des données…</p>`;
   root.innerHTML = `
     <div class="overview-grid">
       <div class="left-column"><section class="panel"><div class="panel-heading"><div><span class="section-overline">L'AFFAIRE EN BREF</span><h2>Une mort en pleine lumière.</h2></div><button class="small-link" data-tab="timeline">Voir la chronologie ↗</button></div>
         <div class="case-note"><span class="note-pin">✳</span><span class="section-overline">NOTE DU COMMISSAIRE</span><p>Victor Delatour, metteur en scène adulé et redouté, a été retrouvé sans vie sur la scène après la première. Cinq personnes étaient encore dans le théâtre. Toutes ont une bonne raison de mentir.</p></div>
         <div class="overview-lower"><div><div class="mini-label">PERSONNES DANS LE DOSSIER <strong>05 SUSPECTS</strong></div><div class="suspect-mini-list"><div class="face-stack">${faces}</div><span class="face-more">+ détails</span></div></div><div><div class="mini-label">INDICES RÉPERTORIÉS <strong>${count} / 8</strong></div><div class="clue-stat"><strong>${count}</strong><span>indice${count === 1 ? "" : "s"} découvert${count === 1 ? "" : "s"}</span></div><div class="clue-meter"><span style="width:${Math.max(12.5, count * 12.5)}%"></span></div></div></div>
+      </section>
+      <section class="panel f4-overview"><div class="panel-heading"><div><span class="section-overline">INCOHÉRENCES</span><h2>Des alibis se contredisent.</h2><p>${investigation.title}</p></div></div>
+        ${f4Preview}
+        <button class="primary-button f4-overview-button" type="button" data-tab="verdict">Ouvrir la validation <span>→</span></button>
       </section></div>
       <aside class="right-column"><section class="quote-card"><span class="quote-mark">“</span><blockquote>Le rideau tombe toujours. La question, c'est : qui est encore dans la salle ?</blockquote><cite>— Note anonyme, loge 3</cite></section><section class="next-step"><span class="section-overline">VOTRE PROCHAINE PISTE</span><h3>Fouillez les coulisses.</h3><p>Une trace a été signalée derrière la scène. Elle n'apparaît dans aucun rapport officiel.</p><button class="primary-button" data-tab="clues">Ouvrir le carnet <span>→</span></button></section></aside>
     </div>`;
@@ -42,11 +113,87 @@ function render() {
   document.querySelector("#progress-bar").style.width = `${Math.max(12.5, state.discoveredClues.length * 12.5)}%`;
   document.querySelector("#seed-display").textContent = state.seed;
 
-  if (state.activeTab === "suspects") renderSuspects(root, state);
-  else if (state.activeTab === "timeline") renderTimeline(root, state);
-  else if (state.activeTab === "clues") renderClues(root, { ...state, onSearch: (clueQuery) => api.update({ clueQuery }) });
-  else if (state.activeTab === "verdict") renderVerdict(root, state);
-  else renderOverview(state);
+  if (state.activeTab === "suspects") {
+    renderSuspects(root, state);
+  } else if (state.activeTab === "timeline") {
+    renderTimeline(root, state, topologyState);
+    if (topologyState.status === "idle") loadTopology();
+  } else if (state.activeTab === "clues") {
+    renderClues(root, {
+      ...state,
+      traces,
+      tracesLoading,
+      tracesError,
+      onSearch: (clueQuery) => api.update({ clueQuery }),
+    });
+  } else if (state.activeTab === "verdict") {
+    renderVerdict(root, state, f4BoardData);
+  } else {
+    renderOverview(state);
+  }
+}
+
+function connectF4Declarations(firstDeclarationId, secondDeclarationId) {
+  api.update({
+    f4Accusation: {
+      firstDeclarationId,
+      secondDeclarationId,
+      designatedLiarDeclarationId: null,
+      designatedLiarName: null,
+      correct: null,
+      status: "linked",
+    },
+  });
+}
+
+async function accuseF4Declaration(designatedLiarDeclarationId) {
+  const current = api.getState().f4Accusation;
+  if (!current?.firstDeclarationId || !current?.secondDeclarationId) return;
+  const declaration = f4BoardData?.declarations.find((item) => item.id === designatedLiarDeclarationId);
+  if (!declaration) {
+    showToast("Cette déclaration n’est pas disponible dans les données.");
+    return;
+  }
+
+  api.update({
+    f4Accusation: {
+      ...current,
+      designatedLiarDeclarationId,
+      designatedLiarName: declaration.suspectName,
+      correct: null,
+      status: "checking",
+    },
+  });
+
+  try {
+    const result = await api.submitF4Accusation({
+      firstDeclarationId: current.firstDeclarationId,
+      secondDeclarationId: current.secondDeclarationId,
+      designatedLiarDeclarationId,
+    });
+    if (typeof result.correct !== "boolean") {
+      throw new Error("La réponse ne contient pas le verdict booléen.");
+    }
+
+    api.update({
+      f4Accusation: {
+        ...api.getState().f4Accusation,
+        correct: result.correct,
+        status: result.correct ? "complete" : "wrong",
+      },
+    });
+  } catch (error) {
+    console.error("Impossible de vérifier l’accusation F4.", error);
+    api.update({
+      f4Accusation: {
+        ...api.getState().f4Accusation,
+        correct: null,
+        status: "error",
+        error: "La vérification a échoué. Réessayez.",
+      },
+    });
+    showToast("La vérification de l’accusation a échoué.");
+  }
 }
 
 document.addEventListener("click", (event) => {
@@ -54,20 +201,53 @@ document.addEventListener("click", (event) => {
   if (!target) return;
   if (target.dataset.tab) {
     api.update({ activeTab: target.dataset.tab });
+    if (target.dataset.tab === "clues") void loadTraces();
     return;
   }
   const { action, id } = target.dataset;
+  if (action === "reload-traces") {
+    loadedTraceSeed = null;
+    void loadTraces();
+    return;
+  }
+  if (action === "retry-topology") {
+    loadTopology();
+    return;
+  }
+  if (action === "select-floor") {
+    api.update({ mapFloor: id === "all" ? "all" : Number(id) });
+    return;
+  }
+  if (action === "enter-room") {
+    api.update({ selectedRoom: id, activeRoomId: id });
+    return;
+  }
+  if (action === "back-to-plan") {
+    api.update({ activeRoomId: null });
+    return;
+  }
+  if (action === "retry-f1") {
+    renderSuspects(root, api.getState(), true);
+    return;
+  }
   if (action === "select-suspect") api.update({ selectedSuspect: id });
   if (action === "select-room") api.update({ selectedRoom: id });
   if (action === "collect-clue") {
-    const clue = investigation.clues.find((item) => item.id === id);
+    const clue = traces.find((item) => item.id === id);
     if (!api.getState().discoveredClues.includes(id)) {
       api.update({ discoveredClues: [...api.getState().discoveredClues, id] });
-      showToast(`Indice ajouté au carnet : ${clue.title}`);
+      showToast(`Indice ajouté au carnet : ${clue?.linkedFact ?? "trace matérielle"}`);
     }
   }
   if (action === "ask-question") api.update({ interviewQuestion: id });
-  if (action === "new-case") showToast("La génération d'une nouvelle affaire sera reliée à l'API.");
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const node = event.target.closest?.(".plan-room[data-action='enter-room']");
+  if (!node) return;
+  event.preventDefault();
+  node.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 });
 
 document.addEventListener("change", (event) => {
@@ -75,6 +255,35 @@ document.addEventListener("change", (event) => {
 });
 
 document.addEventListener("submit", (event) => {
+  if (event.target.matches('[data-action="create-trace"]')) {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    const timestamp = new Date(form.get("timestamp"));
+    if (Number.isNaN(timestamp.getTime())) {
+      showToast("Indiquez une date et une heure valides.");
+      return;
+    }
+
+    const seed = api.getState().seed;
+    const traceRequest = {
+      type: form.get("type"),
+      timestamp: timestamp.toISOString(),
+      source: String(form.get("source")).trim(),
+      linkedFact: String(form.get("linkedFact")).trim(),
+      locationId: String(form.get("locationId")).trim() || null,
+    };
+    api.createTrace(seed, traceRequest).then((trace) => {
+      if (api.getState().seed !== seed) return;
+      traces = [...traces, trace].sort((left, right) => left.timestamp.localeCompare(right.timestamp));
+      loadedTraceSeed = seed;
+      tracesError = "";
+      render();
+      showToast("Trace matérielle enregistrée.");
+    }).catch((error) => {
+      showToast(`Impossible d'enregistrer la trace : ${error.message}`);
+    });
+    return;
+  }
   if (!event.target.matches('[data-action="accuse"]')) return;
   event.preventDefault();
   const form = new FormData(event.target);
@@ -98,5 +307,37 @@ document.addEventListener("submit", (event) => {
   api.update({ accusation: { suspectId, motive, clueIds, correct, checks, explanation } });
 });
 
-api.subscribe(render);
+bindF4BoardInteractions(root, {
+  onConnect: connectF4Declarations,
+  onPin: accuseF4Declaration,
+});
+
+async function loadF4Board() {
+  const requestId = ++f4BoardRequestId;
+  try {
+    const board = await api.getF4Board();
+    if (requestId !== f4BoardRequestId) return false;
+    f4BoardData = board;
+    render();
+    return true;
+  } catch (error) {
+    if (requestId !== f4BoardRequestId) return false;
+    console.error("Impossible de charger les données F4.", error);
+    showToast("Impossible de charger les déclarations.");
+    return false;
+  }
+}
+
+async function initializeF4() {
+  await loadF4Board();
+}
+
+api.subscribe((state) => {
+  render();
+  if (state.activeTab === "clues" && state.seed !== loadedTraceSeed && state.seed !== loadingTraceSeed) {
+    void loadTraces();
+  }
+});
 render();
+initializeF4();
+if (api.getState().activeTab === "clues") void loadTraces();

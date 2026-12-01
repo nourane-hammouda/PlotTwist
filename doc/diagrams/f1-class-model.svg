@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1050" viewBox="0 0 1540 1050" role="img" aria-labelledby="title description">
+  <title id="title">Diagramme de classes de la feature F1</title>
+  <desc id="description">Architecture hexagonale de F1 : contrôleur, port entrant, service, modèles du domaine, ports sortants et adaptateurs JPA.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#59627a"/>
+    </marker>
+    <marker id="triangle" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#fff" stroke="#59627a" stroke-width="1.5"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Helvetica Neue", Arial, sans-serif; fill: #252a3b; }
+      .title { font-size: 34px; font-weight: 700; }
+      .lane { fill: #f7f8fb; stroke: #e0e3ec; stroke-width: 2; }
+      .lane-title { font-size: 22px; font-weight: 700; letter-spacing: 1px; fill: #59627a; }
+      .box { fill: #fff; stroke: #6550d9; stroke-width: 2; }
+      .box-data { fill: #fff; stroke: #239d70; stroke-width: 2; }
+      .box-infra { fill: #fff; stroke: #6684a8; stroke-width: 2; }
+      .head { font-size: 22px; font-weight: 700; }
+      .stereo { font-size: 16px; fill: #6550d9; }
+      .field { font-size: 17px; }
+      .small { font-size: 16px; fill: #555b70; }
+      .divider { stroke: #dfe2ec; stroke-width: 1.5; }
+      .edge { fill: none; stroke: #59627a; stroke-width: 2.5; marker-end: url(#arrow); }
+      .impl { fill: none; stroke: #59627a; stroke-width: 2.5; stroke-dasharray: 8 6; marker-end: url(#triangle); }
+      .uses { fill: none; stroke: #8a8fa1; stroke-width: 2; stroke-dasharray: 5 6; marker-end: url(#arrow); }
+      .edge-label { font-size: 15px; fill: #555b70; }
+    </style>
+  </defs>
+
+  <text x="35" y="48" class="title">F1 · Diagramme de classes et dépendances</text>
+
+  <rect x="25" y="75" width="345" height="940" rx="18" class="lane"/>
+  <rect x="390" y="75" width="345" height="940" rx="18" class="lane"/>
+  <rect x="755" y="75" width="345" height="940" rx="18" class="lane"/>
+  <rect x="1120" y="75" width="395" height="940" rx="18" class="lane"/>
+  <text x="48" y="115" class="lane-title">ENTRÉE HTTP</text>
+  <text x="413" y="115" class="lane-title">APPLICATION</text>
+  <text x="778" y="115" class="lane-title">DOMAINE</text>
+  <text x="1143" y="115" class="lane-title">PERSISTANCE</text>
+
+  <g>
+    <rect x="55" y="165" width="285" height="250" rx="12" class="box"/>
+    <text x="75" y="195" class="stereo">&lt;&lt;REST controller&gt;&gt;</text>
+    <text x="75" y="226" class="head">F1Controller</text>
+    <line x1="55" y1="240" x2="340" y2="240" class="divider"/>
+    <text x="75" y="269" class="field">GET /profiles</text>
+    <text x="75" y="295" class="field">GET /profiles/{id}</text>
+    <text x="75" y="321" class="field">POST /profiles</text>
+    <text x="75" y="347" class="field">GET /events · POST /events</text>
+    <text x="75" y="373" class="field">GET /graph</text>
+    <text x="75" y="399" class="small">Valide les requêtes et mappe les DTO</text>
+  </g>
+
+  <g>
+    <rect x="420" y="165" width="285" height="155" rx="12" class="box"/>
+    <text x="440" y="195" class="stereo">&lt;&lt;port entrant&gt;&gt;</text>
+    <text x="440" y="226" class="head">F1UseCases</text>
+    <line x1="420" y1="240" x2="705" y2="240" class="divider"/>
+    <text x="440" y="270" class="field">Profils · événements</text>
+    <text x="440" y="296" class="field">Résumé du graphe</text>
+  </g>
+  <g>
+    <rect x="420" y="385" width="285" height="185" rx="12" class="box"/>
+    <text x="440" y="415" class="stereo">&lt;&lt;service applicatif&gt;&gt;</text>
+    <text x="440" y="446" class="head">F1Service</text>
+    <line x1="420" y1="460" x2="705" y2="460" class="divider"/>
+    <text x="440" y="490" class="field">Orchestre les cas d’usage</text>
+    <text x="440" y="516" class="field">Vérifie graine et profils</text>
+    <text x="440" y="542" class="field">Construit le résumé du graphe</text>
+  </g>
+  <g>
+    <rect x="420" y="660" width="285" height="205" rx="12" class="box"/>
+    <text x="440" y="690" class="stereo">&lt;&lt;ports sortants&gt;&gt;</text>
+    <text x="440" y="721" class="head">Repositories</text>
+    <line x1="420" y1="735" x2="705" y2="735" class="divider"/>
+    <text x="440" y="765" class="field">SuspectProfileRepository</text>
+    <text x="440" y="792" class="field">SubjectiveEventRepository</text>
+    <text x="440" y="832" class="small">Contrats de lecture et d’écriture</text>
+  </g>
+
+  <g>
+    <rect x="785" y="165" width="285" height="175" rx="12" class="box-data"/>
+    <text x="805" y="195" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="805" y="226" class="head">SuspectProfile</text>
+    <line x1="785" y1="240" x2="1070" y2="240" class="divider"/>
+    <text x="805" y="269" class="field">id : UUID · seed : String</text>
+    <text x="805" y="295" class="field">name · role · biography</text>
+    <text x="805" y="321" class="small">Profil d’un suspect</text>
+  </g>
+  <g>
+    <rect x="785" y="385" width="285" height="250" rx="12" class="box-data"/>
+    <text x="805" y="415" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="805" y="446" class="head">SubjectiveEvent</text>
+    <line x1="785" y1="460" x2="1070" y2="460" class="divider"/>
+    <text x="805" y="490" class="field">id · seed · title · description</text>
+    <text x="805" y="516" class="field">occurredAt : Instant</text>
+    <text x="805" y="542" class="field">subjectType : SubjectType</text>
+    <text x="805" y="568" class="field">declaredBy : UUID</text>
+    <text x="805" y="594" class="field">participants : List&lt;UUID&gt;</text>
+    <text x="805" y="620" class="small">1 à 4 participants distincts</text>
+  </g>
+  <g>
+    <rect x="785" y="690" width="285" height="175" rx="12" class="box-data"/>
+    <text x="805" y="720" class="stereo">&lt;&lt;algorithme domaine&gt;&gt;</text>
+    <text x="805" y="751" class="head">SubjectiveEventGraph</text>
+    <line x1="785" y1="765" x2="1070" y2="765" class="divider"/>
+    <text x="805" y="795" class="field">Multigraphe non orienté</text>
+    <text x="805" y="821" class="field">Sommets : suspects</text>
+    <text x="805" y="847" class="field">Arêtes : paires par récit</text>
+  </g>
+
+  <g>
+    <rect x="1150" y="165" width="335" height="220" rx="12" class="box-infra"/>
+    <text x="1170" y="195" class="stereo">&lt;&lt;adaptateurs sortants&gt;&gt;</text>
+    <text x="1170" y="226" class="head">Spring repositories</text>
+    <line x1="1150" y1="240" x2="1485" y2="240" class="divider"/>
+    <text x="1170" y="270" class="field">SpringSuspectProfileRepository</text>
+    <text x="1170" y="300" class="field">SpringSubjectiveEventRepository</text>
+    <text x="1170" y="345" class="small">Implémentent les ports sortants</text>
+    <text x="1170" y="369" class="small">et convertissent domaine ↔ JPA</text>
+  </g>
+  <g>
+    <rect x="1150" y="435" width="335" height="180" rx="12" class="box-infra"/>
+    <text x="1170" y="465" class="stereo">&lt;&lt;entités JPA&gt;&gt;</text>
+    <text x="1170" y="496" class="head">Persistence entities</text>
+    <line x1="1150" y1="510" x2="1485" y2="510" class="divider"/>
+    <text x="1170" y="540" class="field">SuspectProfileEntity</text>
+    <text x="1170" y="570" class="field">SubjectiveEventEntity</text>
+    <text x="1170" y="600" class="small">Participants : collection d’UUID</text>
+  </g>
+  <g>
+    <rect x="1150" y="665" width="335" height="180" rx="12" class="box-infra"/>
+    <text x="1170" y="695" class="stereo">&lt;&lt;Spring Data JPA&gt;&gt;</text>
+    <text x="1170" y="726" class="head">JpaRepositories</text>
+    <line x1="1150" y1="740" x2="1485" y2="740" class="divider"/>
+    <text x="1170" y="770" class="field">SuspectProfileJpaRepository</text>
+    <text x="1170" y="800" class="field">SubjectiveEventJpaRepository</text>
+    <text x="1170" y="830" class="small">Accès aux tables relationnelles</text>
+  </g>
+
+  <path d="M340 285 L420 245" class="edge"/>
+  <text x="345" y="245" class="edge-label">appelle</text>
+  <path d="M562 385 L562 320" class="impl"/>
+  <text x="570" y="358" class="edge-label">implémente</text>
+  <path d="M562 570 L562 660" class="edge"/>
+  <text x="570" y="622" class="edge-label">utilise</text>
+  <path d="M705 490 C740 490 745 775 785 775" class="uses"/>
+  <text x="718" y="635" class="edge-label">construit</text>
+  <path d="M1150 275 C980 275 900 755 705 755" class="impl"/>
+  <text x="930" y="706" class="edge-label">implémentés par</text>
+  <path d="M1317 385 L1317 435" class="edge"/>
+  <path d="M1317 615 L1317 665" class="edge"/>
+
+  <text x="35" y="975" class="small">Les références declaredBy et participants sont des UUID, pas des associations Java directes entre modèles métier.</text>
+</svg>

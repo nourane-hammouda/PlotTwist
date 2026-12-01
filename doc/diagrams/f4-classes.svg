@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img" aria-labelledby="title description">
+  <title id="title">F4 — diagramme de classes</title>
+  <desc id="description">Modèle métier F4 avec Declaration, Conflict, Accusation et GroundTruth, algorithmes de détection et validation, service applicatif, ports, contrôleur et adaptateurs JPA.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#68589c"/>
+    </marker>
+    <marker id="triangle" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#fffdf8" stroke="#68589c"/>
+    </marker>
+    <style>
+      text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;fill:#252a3b}
+      .title{font-size:28px;font-weight:700}
+      .lane{fill:#fffdf8;stroke:#e3dccf;stroke-width:2}
+      .lane-title{font-size:17px;font-weight:700;letter-spacing:1px;fill:#68589c}
+      .box{fill:#fff;stroke:#68589c;stroke-width:2}
+      .domain{fill:#f4f1ff;stroke:#68589c;stroke-width:2}
+      .infra{fill:#f4f8fa;stroke:#6684a8;stroke-width:2}
+      .head{font-size:18px;font-weight:700}
+      .stereo{font-size:12px;font-weight:700;fill:#68589c}
+      .field{font-size:13px}
+      .small{font-size:11px;fill:#555b70}
+      .divider{stroke:#ddd6ca;stroke-width:1.5}
+      .edge{fill:none;stroke:#68589c;stroke-width:2;marker-end:url(#arrow)}
+      .impl{fill:none;stroke:#68589c;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#triangle)}
+      .label{font-size:11px;fill:#555b70}
+    </style>
+  </defs>
+  <rect width="1600" height="980" fill="#f7f3eb"/>
+  <text x="30" y="42" class="title">F4 · Validation d’incohérence — diagramme de classes</text>
+
+  <rect x="25" y="70" width="570" height="875" rx="14" class="lane"/>
+  <rect x="615" y="70" width="400" height="875" rx="14" class="lane"/>
+  <rect x="1035" y="70" width="540" height="875" rx="14" class="lane"/>
+  <text x="45" y="103" class="lane-title">DOMAINE</text>
+  <text x="635" y="103" class="lane-title">APPLICATION</text>
+  <text x="1055" y="103" class="lane-title">ADAPTATEURS ET PERSISTANCE</text>
+
+  <g>
+    <rect x="45" y="125" width="245" height="205" rx="10" class="domain"/>
+    <text x="62" y="152" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="62" y="181" class="head">Declaration</text>
+    <line x1="45" y1="193" x2="290" y2="193" class="divider"/>
+    <text x="62" y="222" class="field">suspectId : String</text>
+    <text x="62" y="248" class="field">placeId : String</text>
+    <text x="62" y="274" class="field">startTime / endTime</text>
+    <text x="62" y="300" class="field">claimsAlone : boolean</text>
+    <text x="62" y="320" class="small">début strictement avant fin</text>
+  </g>
+  <g>
+    <rect x="315" y="125" width="250" height="112" rx="10" class="domain"/>
+    <text x="332" y="152" class="stereo">&lt;&lt;enum&gt;&gt;</text>
+    <text x="332" y="181" class="head">ConflictType</text>
+    <line x1="315" y1="193" x2="565" y2="193" class="divider"/>
+    <text x="332" y="222" class="field">UBIQUITY · SOLITUDE_CONTREDITE</text>
+  </g>
+  <g>
+    <rect x="315" y="260" width="250" height="170" rx="10" class="domain"/>
+    <text x="332" y="287" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="332" y="316" class="head">Conflict</text>
+    <line x1="315" y1="328" x2="565" y2="328" class="divider"/>
+    <text x="332" y="357" class="field">type : ConflictType</text>
+    <text x="332" y="383" class="field">first / second : Declaration</text>
+    <text x="332" y="412" class="small">paire distincte et chevauchante</text>
+  </g>
+  <g>
+    <rect x="45" y="355" width="245" height="150" rx="10" class="domain"/>
+    <text x="62" y="382" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="62" y="411" class="head">Accusation</text>
+    <line x1="45" y1="423" x2="290" y2="423" class="divider"/>
+    <text x="62" y="452" class="field">first / second declaration</text>
+    <text x="62" y="478" class="field">designatedLiar : Declaration</text>
+  </g>
+  <g>
+    <rect x="45" y="530" width="245" height="125" rx="10" class="domain"/>
+    <text x="62" y="557" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="62" y="586" class="head">GroundTruth</text>
+    <line x1="45" y1="598" x2="290" y2="598" class="divider"/>
+    <text x="62" y="628" class="field">Set&lt;Declaration&gt; immuable</text>
+  </g>
+  <g>
+    <rect x="315" y="465" width="250" height="165" rx="10" class="domain"/>
+    <text x="332" y="492" class="stereo">&lt;&lt;algorithme domaine&gt;&gt;</text>
+    <text x="332" y="521" class="head">InconsistencyDetector</text>
+    <line x1="315" y1="533" x2="565" y2="533" class="divider"/>
+    <text x="332" y="562" class="field">detect(declarations)</text>
+    <text x="332" y="590" class="small">tri + balayage des intervalles actifs</text>
+    <text x="332" y="614" class="small">UBIQUITY / SOLITUDE_CONTREDITE</text>
+  </g>
+  <g>
+    <rect x="315" y="660" width="250" height="155" rx="10" class="domain"/>
+    <text x="332" y="687" class="stereo">&lt;&lt;algorithme domaine&gt;&gt;</text>
+    <text x="332" y="716" class="head">AccusationValidator</text>
+    <line x1="315" y1="728" x2="565" y2="728" class="divider"/>
+    <text x="332" y="757" class="field">isCorrect(accusation, truth)</text>
+    <text x="332" y="785" class="small">conflit ET menteur attendu</text>
+  </g>
+
+  <g>
+    <rect x="640" y="125" width="350" height="155" rx="10" class="box"/>
+    <text x="657" y="152" class="stereo">&lt;&lt;port entrant&gt;&gt;</text>
+    <text x="657" y="181" class="head">F4UseCases</text>
+    <line x1="640" y1="193" x2="990" y2="193" class="divider"/>
+    <text x="657" y="222" class="field">findDeclarations · findConflicts</text>
+    <text x="657" y="250" class="field">validateAccusation(...)</text>
+  </g>
+  <g>
+    <rect x="640" y="320" width="350" height="205" rx="10" class="box"/>
+    <text x="657" y="347" class="stereo">&lt;&lt;service applicatif&gt;&gt;</text>
+    <text x="657" y="376" class="head">F4Service</text>
+    <line x1="640" y1="388" x2="990" y2="388" class="divider"/>
+    <text x="657" y="417" class="field">Orchestre les cas d’usage</text>
+    <text x="657" y="445" class="field">Mappe les vues API et les IDs</text>
+    <text x="657" y="473" class="field">Charge la fixture et la vérité terrain</text>
+    <text x="657" y="501" class="small">Appelle les règles métier via leurs types</text>
+  </g>
+  <g>
+    <rect x="640" y="565" width="350" height="170" rx="10" class="box"/>
+    <text x="657" y="592" class="stereo">&lt;&lt;ports sortants&gt;&gt;</text>
+    <text x="657" y="621" class="head">Dépôts applicatifs</text>
+    <line x1="640" y1="633" x2="990" y2="633" class="divider"/>
+    <text x="657" y="662" class="field">F4DeclarationRepository</text>
+    <text x="657" y="690" class="field">F4GroundTruthRepository</text>
+    <text x="657" y="718" class="small">Lecture par ID et par seed</text>
+  </g>
+
+  <g>
+    <rect x="1060" y="125" width="490" height="165" rx="10" class="box"/>
+    <text x="1078" y="152" class="stereo">&lt;&lt;adaptateur entrant REST&gt;&gt;</text>
+    <text x="1078" y="181" class="head">F4Controller</text>
+    <line x1="1060" y1="193" x2="1550" y2="193" class="divider"/>
+    <text x="1078" y="222" class="field">GET /declarations · GET /conflicts</text>
+    <text x="1078" y="250" class="field">POST /accusations · F4ExceptionHandler</text>
+    <text x="1078" y="278" class="small">DTOs validés et réponses JSON</text>
+  </g>
+  <g>
+    <rect x="1060" y="330" width="490" height="150" rx="10" class="infra"/>
+    <text x="1078" y="357" class="stereo">&lt;&lt;adaptateurs de persistance&gt;&gt;</text>
+    <text x="1078" y="386" class="head">SpringF4 repositories</text>
+    <line x1="1060" y1="398" x2="1550" y2="398" class="divider"/>
+    <text x="1078" y="427" class="field">SpringF4DeclarationRepository</text>
+    <text x="1078" y="455" class="field">SpringF4GroundTruthRepository</text>
+  </g>
+  <g>
+    <rect x="1060" y="520" width="490" height="145" rx="10" class="infra"/>
+    <text x="1078" y="547" class="stereo">&lt;&lt;entités JPA et dépôts Spring Data&gt;&gt;</text>
+    <text x="1078" y="576" class="head">F4DeclarationEntity · F4GroundTruthEntity</text>
+    <line x1="1060" y1="588" x2="1550" y2="588" class="divider"/>
+    <text x="1078" y="617" class="field">F4DeclarationJpaRepository · F4GroundTruthJpaRepository</text>
+    <text x="1078" y="645" class="small">Convertissent les lignes SQL vers les ports applicatifs</text>
+  </g>
+  <g>
+    <rect x="1060" y="705" width="490" height="110" rx="10" class="infra"/>
+    <text x="1078" y="734" class="stereo">&lt;&lt;base relationnelle&gt;&gt;</text>
+    <text x="1078" y="763" class="head">f4_declaration</text>
+    <text x="1300" y="763" class="head">f4_ground_truth_lying_declaration</text>
+    <text x="1078" y="792" class="small">seed · identifiants · lieux · créneaux · vérité terrain</text>
+  </g>
+
+  <path d="M1060 205H990" class="edge"/>
+  <text x="1000" y="192" class="label">appelle</text>
+  <path d="M815 320V280" class="impl"/>
+  <text x="823" y="305" class="label">implémente</text>
+  <path d="M815 525V565" class="edge"/>
+  <text x="823" y="551" class="label">utilise</text>
+  <path d="M1060 405H1025V650H990" class="impl"/>
+  <text x="1024" y="527" class="label" transform="rotate(-90 1024 527)">implémentent les ports</text>
+  <path d="M1305 480V520" class="edge"/>
+  <path d="M1305 665V705" class="edge"/>
+  <path d="M640 415H600V545H565" class="edge"/>
+  <text x="574" y="512" class="label" transform="rotate(-90 574 512)">détecte</text>
+  <path d="M640 460H585V737H565" class="edge"/>
+  <text x="594" y="700" class="label" transform="rotate(-90 594 700)">valide</text>
+  <path d="M290 245H315" class="edge"/>
+  <path d="M290 430H315" class="edge"/>
+  <path d="M290 590H315" class="edge"/>
+
+  <text x="45" y="910" class="small">Les flèches pleines indiquent l’utilisation ou le mapping; les flèches pointillées indiquent l’implémentation d’un port.</text>
+</svg>

@@ -53,7 +53,8 @@ Vue d'ensemble met en avant les conflits F4 et l'onglet Interrogatoire propose
 un tableau d'enquête interactif : relier deux fiches, désigner un mensonge et
 recevoir le verdict booléen du backend F4. L'onglet des suspects est connecté
 à la feature F1 du backend et affiche les profils ainsi que les récits
-subjectifs.
+subjectifs. L'identité visuelle adopte une ambiance de théâtre noir et un guide
+de progression visible pour orienter les nouvelles personnes dans l'enquête.
 
 ## Lancer l'application
 

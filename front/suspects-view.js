@@ -131,7 +131,7 @@ function renderNarrativeGraph(profiles, events) {
 }
 
 function renderLoadedView(root, state) {
-  const { profiles, events, graph } = loadResult;
+  const { profiles, events, graph, plots } = loadResult;
   const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
   const selected = profiles.find((profile) => profile.id === state.selectedSuspect) ?? profiles[0];
 
@@ -173,6 +173,26 @@ function renderLoadedView(root, state) {
       }).join("")
     : '<li class="f1-empty">Aucun récit déclaré pour cette enquête.</li>';
 
+  const plotRows = (plots ?? []).length
+    ? (plots ?? []).map((plot) => {
+        const path = (plot.suspectPath ?? [])
+          .map((id) => profileById.get(id)?.name ?? "Inconnu")
+          .join(" → ");
+        const motifLabel = plot.motif === "THEFT" ? "Vol" : "Chantage";
+        return `
+          <li class="f1-declaration f5-plot">
+            <time>${escapeHtml(motifLabel)}</time>
+            <div>
+              <h3>${escapeHtml(plot.title)}</h3>
+              <p>${escapeHtml(plot.description)}</p>
+              <div class="f1-declaration-meta">
+                <span>${escapeHtml(path)}</span>
+              </div>
+            </div>
+          </li>`;
+      }).join("")
+    : '<li class="f1-empty">Aucun complot secondaire généré pour cette enquête.</li>';
+
   root.innerHTML = `
     <header class="view-header">
       <div>
@@ -204,6 +224,13 @@ function renderLoadedView(root, state) {
         <ol class="f1-declaration-list">${declarationRows}</ol>
       </section>
     </div>
+    <section class="panel f1-graph-panel">
+      <div class="panel-heading">
+        <div><h2>Complots secondaires</h2><p>Motifs possibles qui expliquent les mensonges des innocents.</p></div>
+        <span class="section-overline">F5 · BFS</span>
+      </div>
+      <ol class="f1-declaration-list">${plotRows}</ol>
+    </section>
     <section class="panel f1-graph-panel">
       <div class="panel-heading">
         <div><h2>Graphe des récits</h2><p>Qui intervient dans chaque déclaration ?</p></div>
@@ -248,8 +275,9 @@ export function renderSuspects(root, state, retry = false) {
     api.get(`/f1/profiles${query}`),
     api.get(`/f1/events${query}`),
     api.get(`/f1/graph${query}`),
-  ]).then(([profiles, events, graph]) => {
-    loadResult = { profiles, events, graph };
+    api.get(`/f5/plots${query}`),
+  ]).then(([profiles, events, graph, plots]) => {
+    loadResult = { profiles, events, graph, plots };
     loadStatus = "ready";
   }).catch((error) => {
     loadError = error;

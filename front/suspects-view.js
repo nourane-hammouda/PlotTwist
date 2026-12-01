@@ -227,7 +227,6 @@ function renderLoadedView(root, state) {
     <section class="panel f1-graph-panel">
       <div class="panel-heading">
         <div><h2>Complots secondaires</h2><p>Motifs possibles qui expliquent les mensonges des innocents.</p></div>
-        <span class="section-overline">F5 · BFS</span>
       </div>
       <ol class="f1-declaration-list">${plotRows}</ol>
     </section>

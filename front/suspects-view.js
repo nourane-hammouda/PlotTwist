@@ -1,9 +1,10 @@
-import { api } from "./api.js";
+import { api } from "./api.js?v=f4-validation-1";
 
-const SEED = "#AF42";
 let loadStatus = "idle";
 let loadResult;
 let loadError;
+let loadedSeed;
+let loadRequestId = 0;
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -131,7 +132,7 @@ function renderNarrativeGraph(profiles, events) {
 }
 
 function renderLoadedView(root, state) {
-  const { profiles, events, graph, plots } = loadResult;
+  const { profiles, events, graph, plots, plotsError } = loadResult;
   const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
   const selected = profiles.find((profile) => profile.id === state.selectedSuspect) ?? profiles[0];
 
@@ -173,25 +174,33 @@ function renderLoadedView(root, state) {
       }).join("")
     : '<li class="f1-empty">Aucun récit déclaré pour cette enquête.</li>';
 
-  const plotRows = (plots ?? []).length
-    ? (plots ?? []).map((plot) => {
-        const path = (plot.suspectPath ?? [])
-          .map((id) => profileById.get(id)?.name ?? "Inconnu")
-          .join(" → ");
-        const motifLabel = plot.motif === "THEFT" ? "Vol" : "Chantage";
-        return `
-          <li class="f1-declaration f5-plot">
-            <time>${escapeHtml(motifLabel)}</time>
-            <div>
-              <h3>${escapeHtml(plot.title)}</h3>
-              <p>${escapeHtml(plot.description)}</p>
-              <div class="f1-declaration-meta">
-                <span>${escapeHtml(path)}</span>
-              </div>
+  let plotRows;
+  if (plotsError) {
+    plotRows = `<li class="f1-empty" role="alert">
+        Impossible de charger les complots secondaires : ${escapeHtml(plotsError.message || "erreur inconnue")}
+        <button class="secondary-button" type="button" data-action="retry-f1">Réessayer</button>
+      </li>`;
+  } else if ((plots ?? []).length) {
+    plotRows = plots.map((plot) => {
+      const path = (plot.suspectPath ?? [])
+        .map((id) => profileById.get(id)?.name ?? "Inconnu")
+        .join(" → ");
+      const motifLabel = plot.motif === "THEFT" ? "Vol" : "Chantage";
+      return `
+        <li class="f1-declaration f5-plot">
+          <time>${escapeHtml(motifLabel)}</time>
+          <div>
+            <h3>${escapeHtml(plot.title)}</h3>
+            <p>${escapeHtml(plot.description)}</p>
+            <div class="f1-declaration-meta">
+              <span>${escapeHtml(path)}</span>
             </div>
-          </li>`;
-      }).join("")
-    : '<li class="f1-empty">Aucun complot secondaire généré pour cette enquête.</li>';
+          </div>
+        </li>`;
+    }).join("");
+  } else {
+    plotRows = '<li class="f1-empty">Aucun complot secondaire généré pour cette enquête.</li>';
+  }
 
   root.innerHTML = `
     <header class="view-header">
@@ -244,10 +253,12 @@ function renderLoadedView(root, state) {
 }
 
 export function renderSuspects(root, state, retry = false) {
-  if (retry) {
+  if (retry || loadedSeed !== state.seed) {
+    loadRequestId++;
     loadStatus = "idle";
     loadResult = undefined;
     loadError = undefined;
+    loadedSeed = state.seed;
   }
 
   if (loadStatus === "ready") {
@@ -268,22 +279,31 @@ export function renderSuspects(root, state, retry = false) {
   }
 
   loadStatus = "loading";
-  root.innerHTML = '<p class="panel f1-status">Chargement des profils et récits…</p>';
-  const query = `?seed=${encodeURIComponent(SEED)}`;
-  Promise.all([
+  root.innerHTML = '<p class="panel f1-status">Chargement des profils, récits et complots…</p>';
+  const seed = state.seed;
+  const query = `?seed=${encodeURIComponent(seed)}`;
+  const requestId = ++loadRequestId;
+  const f1Request = Promise.all([
     api.get(`/f1/profiles${query}`),
     api.get(`/f1/events${query}`),
     api.get(`/f1/graph${query}`),
-    api.get(`/f5/plots${query}`),
-  ]).then(([profiles, events, graph, plots]) => {
-    loadResult = { profiles, events, graph, plots };
+  ]);
+  const f5Request = api.get(`/f5/plots${query}`).then((plots) => {
+    if (!Array.isArray(plots)) throw new Error("La réponse des complots est invalide.");
+    return { plots, plotsError: null };
+  }).catch((error) => ({ plots: [], plotsError: error }));
+
+  Promise.all([f1Request, f5Request]).then(([[profiles, events, graph], f5]) => {
+    if (requestId !== loadRequestId || api.getState().seed !== seed) return;
+    loadResult = { profiles, events, graph, ...f5 };
     loadStatus = "ready";
   }).catch((error) => {
+    if (requestId !== loadRequestId || api.getState().seed !== seed) return;
     loadError = error;
     loadStatus = "error";
   }).then(() => {
     const currentState = api.getState();
-    if (currentState.activeTab === "suspects") {
+    if (requestId === loadRequestId && currentState.activeTab === "suspects") {
       renderSuspects(root, currentState);
     }
   });

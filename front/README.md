@@ -96,4 +96,7 @@ réponses par des données fictives. Les autres vues utilisent encore les fixtur
 de `data.js`. `api.startSession()` illustre toujours le futur raccordement à
 `POST /api/v1/sessions`.
 L'onglet des suspects consomme `GET /api/v1/f1/profiles`,
-`GET /api/v1/f1/events` et `GET /api/v1/f1/graph` avec la graine `#AF42`.
+`GET /api/v1/f1/events` et `GET /api/v1/f1/graph` avec le seed de session
+(initialisé à `#AF42`). Il affiche également les complots secondaires F5
+récupérés via `GET /api/v1/f5/plots?seed=...`; une erreur F5 est présentée
+séparément sans masquer les profils et récits F1.

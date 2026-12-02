@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SecondaryPlotJpaRepository extends JpaRepository<SecondaryPlotEntity, UUID> {
-    List<SecondaryPlotEntity> findBySeed(String seed);
+    List<SecondaryPlotEntity> findBySeedOrderByIdAsc(String seed);
 
     Optional<SecondaryPlotEntity> findByIdAndSeed(UUID id, String seed);
 }

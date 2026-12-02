@@ -6,7 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface SecondaryPlotRepository {
-    SecondaryPlot save(SecondaryPlot plot);
+    void replaceBySeed(String seed, List<SecondaryPlot> plots);
 
     List<SecondaryPlot> findBySeed(String seed);
 

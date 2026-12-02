@@ -4,8 +4,11 @@ import fr.miage.plottwist.investigation.application.port.out.SecondaryPlotReposi
 import fr.miage.plottwist.investigation.domain.model.SecondaryPlot;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class SpringSecondaryPlotRepository implements SecondaryPlotRepository {
@@ -16,16 +19,26 @@ public class SpringSecondaryPlotRepository implements SecondaryPlotRepository {
     }
 
     @Override
-    public SecondaryPlot save(SecondaryPlot plot) {
-        jpa.save(new SecondaryPlotEntity(
+    @Transactional
+    public void replaceBySeed(String seed, List<SecondaryPlot> plots) {
+        if (plots.stream().anyMatch(plot -> !seed.equals(plot.seed()))) {
+            throw new IllegalArgumentException("All secondary plots must belong to the requested seed");
+        }
+        List<SecondaryPlotEntity> existing = jpa.findBySeedOrderByIdAsc(seed);
+        Set<UUID> generatedIds = plots.stream()
+                .map(SecondaryPlot::id)
+                .collect(Collectors.toSet());
+        jpa.deleteAll(existing.stream()
+                .filter(plot -> !generatedIds.contains(plot.getId()))
+                .toList());
+        jpa.saveAll(plots.stream().map(plot -> new SecondaryPlotEntity(
                 plot.id(), plot.seed(), plot.motif(), plot.initiatorId(), plot.targetId(),
-                plot.title(), plot.description(), plot.suspectPath()));
-        return plot;
+                plot.title(), plot.description(), plot.suspectPath())).toList());
     }
 
     @Override
     public List<SecondaryPlot> findBySeed(String seed) {
-        return jpa.findBySeed(seed).stream().map(this::toDomain).toList();
+        return jpa.findBySeedOrderByIdAsc(seed).stream().map(this::toDomain).toList();
     }
 
     @Override

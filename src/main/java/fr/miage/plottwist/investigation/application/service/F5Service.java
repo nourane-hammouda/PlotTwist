@@ -33,13 +33,10 @@ public class F5Service implements F5UseCases {
 
     @Override
     public List<SecondaryPlot> generatePlots(String seed) {
-        List<SecondaryPlot> existing = plots.findBySeed(seed);
-        if (!existing.isEmpty()) {
-            return existing;
-        }
         List<SecondaryPlot> generated = generator.generate(
                 seed, f1UseCases.findProfiles(seed), f1UseCases.findEvents(seed));
-        return generated.stream().map(plots::save).toList();
+        plots.replaceBySeed(seed, generated);
+        return generated;
     }
 
     @Override

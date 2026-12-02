@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
@@ -21,13 +22,28 @@ public class SecondaryPlotGenerator {
             String seed,
             List<SuspectProfile> profiles,
             List<SubjectiveEvent> events) {
+        Objects.requireNonNull(seed, "seed is required");
+        Objects.requireNonNull(profiles, "profiles are required");
+        Objects.requireNonNull(events, "events are required");
+        if (seed.isBlank() || seed.length() > 16) {
+            throw new IllegalArgumentException("seed must be non-blank and at most 16 characters");
+        }
+        if (profiles.stream().anyMatch(profile -> !seed.equals(profile.seed()))) {
+            throw new IllegalArgumentException("All suspect profiles must belong to the requested seed");
+        }
+        if (events.stream().anyMatch(event -> !seed.equals(event.seed()))) {
+            throw new IllegalArgumentException("All subjective events must belong to the requested seed");
+        }
         if (profiles.size() < 2) {
             return List.of();
         }
 
         Map<UUID, Set<UUID>> adjacency = buildAdjacency(profiles, events);
         List<SuspectProfile> ordered = new ArrayList<>(profiles);
-        ordered.sort(Comparator.comparing(SuspectProfile::name));
+        ordered.sort(Comparator.comparing(SuspectProfile::name).thenComparing(SuspectProfile::id));
+        if (ordered.stream().map(SuspectProfile::id).distinct().count() != ordered.size()) {
+            throw new IllegalArgumentException("Suspect profiles must have unique identifiers");
+        }
 
         List<SecondaryPlot> plots = new ArrayList<>();
         List<List<UUID>> theftPairs = ordered.size() >= 4
@@ -44,15 +60,16 @@ public class SecondaryPlotGenerator {
             if (path.size() < 2) {
                 continue;
             }
+            int currentIndex = theftIndex++;
             plots.add(new SecondaryPlot(
-                    UUID.nameUUIDFromBytes((seed + ":THEFT:" + theftIndex++)
+                    UUID.nameUUIDFromBytes((seed + ":THEFT:" + currentIndex)
                             .getBytes(java.nio.charset.StandardCharsets.UTF_8)),
                     seed,
                     LieMotif.THEFT,
                     initiator,
                     target,
-                    theftIndex == 1 ? "Le vol du badge" : "La bijouterie disparue",
-                    theftIndex == 1
+                    currentIndex == 1 ? "Le vol du badge" : "La bijouterie disparue",
+                    currentIndex == 1
                             ? "Un badge a été dérobé et le mensonge dissimule le passage des suspects."
                             : "Un bijou précieux manque et la déclaration protège son véritable détenteur.",
                     path));
@@ -72,15 +89,16 @@ public class SecondaryPlotGenerator {
             if (path.size() < 2) {
                 continue;
             }
+            int currentIndex = blackmailIndex++;
             plots.add(new SecondaryPlot(
-                    UUID.nameUUIDFromBytes((seed + ":BLACKMAIL:" + blackmailIndex++)
+                    UUID.nameUUIDFromBytes((seed + ":BLACKMAIL:" + currentIndex)
                             .getBytes(java.nio.charset.StandardCharsets.UTF_8)),
                     seed,
                     LieMotif.BLACKMAIL,
                     initiator,
                     target,
-                    blackmailIndex == 1 ? "La menace de Mina" : "Le secret familial",
-                    blackmailIndex == 1
+                    currentIndex == 1 ? "La menace de Mina" : "Le secret familial",
+                    currentIndex == 1
                             ? "Une menace fait pression sur le témoin pour qu'il garde le silence."
                             : "Un secret personnel est utilisé pour contrôler les déclarations d'un autre suspect.",
                     path));
@@ -91,6 +109,8 @@ public class SecondaryPlotGenerator {
     public Map<UUID, Set<UUID>> buildAdjacency(
             List<SuspectProfile> profiles,
             List<SubjectiveEvent> events) {
+        Objects.requireNonNull(profiles, "profiles are required");
+        Objects.requireNonNull(events, "events are required");
         Map<UUID, Set<UUID>> adjacency = new HashMap<>();
         profiles.forEach(profile -> adjacency.put(profile.id(), new HashSet<>()));
 
@@ -118,6 +138,7 @@ public class SecondaryPlotGenerator {
             UUID source,
             UUID target,
             Map<UUID, Set<UUID>> adjacency) {
+        Objects.requireNonNull(adjacency, "adjacency is required");
         if (!adjacency.containsKey(source) || !adjacency.containsKey(target)) {
             return List.of();
         }

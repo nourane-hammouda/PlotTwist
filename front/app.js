@@ -1,9 +1,9 @@
-import { api } from "./api.js?v=f4-validation-1";
-import { investigation } from "./data.js?v=f4-validation-1";
+import { api } from "./api.js?v=f4-interview-1";
+import { investigation } from "./data.js?v=f4-interview-1";
 import { renderSuspects } from "./suspects-view.js?v=feature-labels-2";
 import { renderTimeline } from "./timeline-view.js?v=places-layout-3";
 import { renderClues } from "./clues-view.js";
-import { bindF4BoardInteractions, renderVerdict } from "./verdict-view.js?v=feature-labels-2";
+import { bindF4BoardInteractions, renderVerdict } from "./verdict-view.js?v=f4-interview-1";
 
 const root = document.querySelector("#view-root");
 const toast = document.querySelector("#toast");
@@ -16,6 +16,8 @@ let tracesError = "";
 let loadedTraceSeed = null;
 let loadingTraceSeed = null;
 let topologyState = { status: "idle", data: null, error: null };
+let verdictDraft = null;
+let verdictError = "";
 
 function showToast(message) {
   toast.textContent = message;
@@ -127,7 +129,11 @@ function render() {
       onSearch: (clueQuery) => api.update({ clueQuery }),
     });
   } else if (state.activeTab === "verdict") {
-    renderVerdict(root, state, f4BoardData);
+    renderVerdict(root, {
+      ...state,
+      accusationDraft: verdictDraft,
+      accusationError: verdictError,
+    }, f4BoardData);
   } else {
     renderOverview(state);
   }
@@ -142,6 +148,29 @@ function connectF4Declarations(firstDeclarationId, secondDeclarationId) {
       designatedLiarName: null,
       correct: null,
       status: "linked",
+    },
+  });
+}
+
+function selectF4Declaration(declarationId) {
+  const current = api.getState().f4Accusation;
+  if (current?.firstDeclarationId && !current.secondDeclarationId) {
+    if (current.firstDeclarationId === declarationId) {
+      api.update({ f4Accusation: null });
+      return;
+    }
+    connectF4Declarations(current.firstDeclarationId, declarationId);
+    return;
+  }
+
+  api.update({
+    f4Accusation: {
+      firstDeclarationId: declarationId,
+      secondDeclarationId: null,
+      designatedLiarDeclarationId: null,
+      designatedLiarName: null,
+      correct: null,
+      status: "selecting",
     },
   });
 }
@@ -205,6 +234,16 @@ document.addEventListener("click", (event) => {
     return;
   }
   const { action, id } = target.dataset;
+  if (action === "clear-f4-link") {
+    api.update({ f4Accusation: null });
+    return;
+  }
+  if (action === "clear-accusation") {
+    verdictDraft = null;
+    verdictError = "";
+    api.update({ accusation: null });
+    return;
+  }
   if (action === "reload-traces") {
     loadedTraceSeed = null;
     void loadTraces();
@@ -239,7 +278,6 @@ document.addEventListener("click", (event) => {
       showToast(`Indice ajouté au carnet : ${clue?.linkedFact ?? "trace matérielle"}`);
     }
   }
-  if (action === "ask-question") api.update({ interviewQuestion: id });
 });
 
 document.addEventListener("keydown", (event) => {
@@ -251,7 +289,27 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("change", (event) => {
-  if (event.target.id === "interview-suspect") api.update({ interviewSuspect: event.target.value });
+  if (event.target.id === "interview-suspect") {
+    api.update({ interviewSuspect: event.target.value });
+    return;
+  }
+
+  const form = event.target.closest?.('form[data-action="accuse"]');
+  if (!form) return;
+
+  const focusedField = event.target;
+  const focusSelector = focusedField.name === "proof"
+    ? `[name="proof"][value="${focusedField.value}"]`
+    : `#${focusedField.id}`;
+  const formData = new FormData(form);
+  verdictDraft = {
+    suspectId: String(formData.get("suspectId") ?? ""),
+    motive: String(formData.get("motive") ?? ""),
+    clueIds: formData.getAll("proof").map(String),
+  };
+  verdictError = "";
+  render();
+  root.querySelector(focusSelector)?.focus();
 });
 
 document.addEventListener("submit", (event) => {
@@ -291,7 +349,18 @@ document.addEventListener("submit", (event) => {
   const motive = form.get("motive");
   const clueIds = form.getAll("proof");
   if (!suspectId || !motive || clueIds.length === 0) {
-    showToast("Choisissez un suspect, un mobile et au moins une preuve.");
+    verdictDraft = {
+      suspectId: String(suspectId ?? ""),
+      motive: String(motive ?? ""),
+      clueIds: clueIds.map(String),
+    };
+    const missing = [];
+    if (!suspectId) missing.push("le coupable");
+    if (!motive) missing.push("le mobile");
+    if (clueIds.length === 0) missing.push("au moins une preuve");
+    verdictError = `Il manque ${missing.join(", ")}. Complète ces choix avant de vérifier ta théorie.`;
+    render();
+    root.querySelector(!suspectId ? "#accused" : !motive ? "#motive" : '[name="proof"]')?.focus();
     return;
   }
   const solution = investigation.solution;
@@ -302,14 +371,17 @@ document.addEventListener("submit", (event) => {
   };
   const correct = Object.values(checks).every(Boolean);
   const explanation = correct
-    ? "Les indices du bouton et des traces convergent vers le secret que Mina cherchait à préserver."
-    : "Reprenez les indices et les alibis : une piste reste à confirmer.";
+    ? "Les trois éléments correspondent aux indices de l'enquête sur la mort de Victor."
+    : "Les critères marqués « à revoir » indiquent les éléments de ta théorie à reconsidérer.";
+  verdictDraft = null;
+  verdictError = "";
   api.update({ accusation: { suspectId, motive, clueIds, correct, checks, explanation } });
 });
 
 bindF4BoardInteractions(root, {
   onConnect: connectF4Declarations,
   onPin: accuseF4Declaration,
+  onSelect: selectF4Declaration,
 });
 
 async function loadF4Board() {

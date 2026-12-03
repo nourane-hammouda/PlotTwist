@@ -1,6 +1,6 @@
 import { api } from "./api.js?v=f4-validation-1";
 import { investigation } from "./data.js?v=f4-validation-1";
-import { renderSuspects } from "./suspects-view.js?v=feature-labels-2";
+import { renderSuspects } from "./suspects-view.js?v=f5-load-isolation-1";
 import { renderTimeline } from "./timeline-view.js?v=places-layout-3";
 import { renderClues } from "./clues-view.js";
 import { bindF4BoardInteractions, renderVerdict } from "./verdict-view.js?v=feature-labels-2";

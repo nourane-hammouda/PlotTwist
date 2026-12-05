@@ -2,10 +2,15 @@
 
 Interface HTML, CSS et JavaScript natifs du **Bureau de l'enquêteur**. La vue
 « Lieux & chronologie » charge la topologie F2 depuis `GET /api/v1/places/topology`
-et affiche les pièces, les portes, leurs distances et la connexité. Chaque pièce
-ouvre une visite illustrée; les accès directs permettent de passer d’une salle à
+et affiche les pièces, les portes, leurs distances et la connexité. F6 y ajoute
+la vérification des déplacements entre déclarations consécutives : choisissez
+un suspect et un trajet pour voir le plus court chemin sur le plan, ainsi que le
+temps de marche estimé à 1,4 m/s face au temps disponible. Chaque pièce ouvre
+une visite illustrée; les accès directs permettent de passer d’une salle à
 l’autre. Les illustrations originales sont dans `assets/rooms/`. Si l’API est
-indisponible, la topologie fictive reste visitable avec un indicateur clair.
+indisponible, la topologie fictive reste visitable avec un indicateur clair;
+F6 affiche alors un aperçu calculé depuis les déclarations et lieux fictifs,
+avec un indicateur qui distingue clairement ces résultats de ceux du backend.
 
 ## Démonstration avec l'API
 

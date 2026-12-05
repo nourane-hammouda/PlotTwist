@@ -104,6 +104,9 @@ export const api = {
     const declarations = await request("/f4/declarations");
     return { declarations };
   },
+  getF6Trajectories() {
+    return request("/f6/trajectories");
+  },
   async submitF4Accusation(accusation) {
     if (USE_MOCK) {
       const [firstId, secondId] = [

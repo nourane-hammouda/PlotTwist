@@ -108,3 +108,92 @@ export const investigation = {
   ],
   solution: { suspectId: "s4", motive: "Protéger un secret", clueIds: ["clue-1", "clue-3"] },
 };
+
+function minutesSinceMidnight(time) {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+function shortestDemoRoute(fromId, toId) {
+  if (fromId === toId) return { placeIds: [fromId], distanceMetres: 0 };
+
+  const distances = new Map([[fromId, 0]]);
+  const previous = new Map();
+  const pending = new Set(investigation.rooms.map((room) => room.id));
+
+  while (pending.size > 0) {
+    let currentId = null;
+    for (const placeId of pending) {
+      if (distances.has(placeId) && (currentId === null || distances.get(placeId) < distances.get(currentId))) {
+        currentId = placeId;
+      }
+    }
+    if (currentId === null || currentId === toId) break;
+    pending.delete(currentId);
+
+    for (const edge of investigation.doorways) {
+      const neighborId = edge.fromId === currentId
+        ? edge.toId
+        : edge.toId === currentId ? edge.fromId : null;
+      if (!neighborId || !pending.has(neighborId)) continue;
+      const distance = distances.get(currentId) + edge.distanceMetres;
+      if (distance < (distances.get(neighborId) ?? Infinity)) {
+        distances.set(neighborId, distance);
+        previous.set(neighborId, currentId);
+      }
+    }
+  }
+
+  if (!distances.has(toId)) return null;
+  const placeIds = [];
+  for (let placeId = toId; placeId; placeId = previous.get(placeId)) {
+    placeIds.unshift(placeId);
+    if (placeId === fromId) break;
+  }
+  return { placeIds, distanceMetres: distances.get(toId) };
+}
+
+export function createDemoTrajectories() {
+  const suspectsById = new Map(investigation.suspects.map((suspect) => [suspect.id, suspect]));
+  const placesById = new Map(investigation.rooms.map((room) => [room.id, room]));
+  const claimsBySuspect = new Map();
+
+  for (const claim of investigation.declarations) {
+    const claims = claimsBySuspect.get(claim.suspectId) ?? [];
+    claims.push(claim);
+    claimsBySuspect.set(claim.suspectId, claims);
+  }
+
+  return [...claimsBySuspect].flatMap(([suspectId, claims]) => {
+    claims.sort((left, right) => left.startTime.localeCompare(right.startTime));
+    const suspect = suspectsById.get(suspectId);
+    return claims.slice(1).map((to, index) => {
+      const from = claims[index];
+      const fromPlace = placesById.get(from.placeId);
+      const toPlace = placesById.get(to.placeId);
+      const route = shortestDemoRoute(from.placeId, to.placeId);
+      const availableSeconds = (minutesSinceMidnight(to.startTime) - minutesSinceMidnight(from.endTime)) * 60;
+      const minimumTravelSeconds = route ? route.distanceMetres / 1.4 : 0;
+      return {
+        suspectId,
+        suspectName: suspect.name,
+        fromDeclarationId: from.id,
+        fromPlaceId: from.placeId,
+        fromPlaceName: fromPlace.name,
+        fromStartTime: from.startTime,
+        fromEndTime: from.endTime,
+        toDeclarationId: to.id,
+        toPlaceId: to.placeId,
+        toPlaceName: toPlace.name,
+        toStartTime: to.startTime,
+        toEndTime: to.endTime,
+        routePlaceIds: route?.placeIds ?? [],
+        routeFound: route !== null,
+        distanceMetres: route?.distanceMetres ?? 0,
+        availableSeconds,
+        minimumTravelSeconds,
+        feasible: route !== null && (from.placeId === to.placeId || availableSeconds >= minimumTravelSeconds),
+      };
+    });
+  });
+}

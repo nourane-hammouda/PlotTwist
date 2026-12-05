@@ -136,6 +136,9 @@ export const api = {
       body: JSON.stringify(trace),
     });
   },
+    listInterferences(seed) {
+    return request(`/f7/interferences?seed=${encodeURIComponent(seed)}`);
+  },
   async startSession(seed) {
     const session = await request("/sessions", {
       method: "POST",

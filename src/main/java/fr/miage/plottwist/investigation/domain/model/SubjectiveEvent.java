@@ -15,7 +15,21 @@ public record SubjectiveEvent(
         Instant occurredAt,
         SubjectType subjectType,
         UUID declaredBy,
-        List<UUID> participants) {
+        List<UUID> participants,
+        String placeId,
+        Instant endsAt) {
+
+    public SubjectiveEvent(
+            UUID id,
+            String seed,
+            String title,
+            String description,
+            Instant occurredAt,
+            SubjectType subjectType,
+            UUID declaredBy,
+            List<UUID> participants) {
+        this(id, seed, title, description, occurredAt, subjectType, declaredBy, participants, null, null);
+    }
 
     public SubjectiveEvent {
         Objects.requireNonNull(id, "id is required");
@@ -32,6 +46,12 @@ public record SubjectiveEvent(
             throw new IllegalArgumentException("The declaring suspect must be one of the participants");
         }
         participants = List.copyOf(new ArrayList<>(uniqueParticipants));
+        if (placeId != null) {
+            if (placeId.length() > 100) {
+                throw new IllegalArgumentException("placeId must be at most 100 characters");
+            }
+            placeId = PlaceId.of(placeId).value();
+        }
     }
 
     public enum SubjectType {

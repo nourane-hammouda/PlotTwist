@@ -1,6 +1,6 @@
 ---
 title: "PlotTwist"
-subtitle: "Dossier de lancement — Rendu R1"
+subtitle: "Dossier de lancement — Rendu R2"
 author: "Nourane Hammouda · Chaïma Mabrouki · Ornela Mothu · Zaineb BenMahmoud"
 date: 1 décembre 2026
 lang: fr

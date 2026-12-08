@@ -1,7 +1,7 @@
 import { api } from "./api.js?v=f4-validation-1";
-import { createDemoTrajectories, investigation } from "./data.js?v=f6-demo-2";
+import { createDemoTrajectories, investigation } from "./data.js?v=f6-game-5";
 import { renderSuspects } from "./suspects-view.js?v=feature-labels-2";
-import { renderTimeline } from "./timeline-view.js?v=f6-demo-2";
+import { renderTimeline } from "./timeline-view.js?v=f6-game-5";
 import { renderClues } from "./clues-view.js";
 import { bindF4BoardInteractions, renderVerdict } from "./verdict-view.js?v=feature-labels-2";
 
@@ -139,7 +139,7 @@ function render() {
   if (state.activeTab === "suspects") {
     renderSuspects(root, state);
   } else if (state.activeTab === "timeline") {
-    renderTimeline(root, state, topologyState, trajectoryState);
+    renderTimeline(root, state, topologyState, trajectoryState, f4BoardData);
     if (topologyState.status === "idle") loadTopology();
     if (trajectoryState.status === "idle") loadTrajectories();
   } else if (state.activeTab === "clues") {
@@ -246,6 +246,27 @@ document.addEventListener("click", (event) => {
     api.update({ selectedF6Journey: id });
     return;
   }
+  if (action === "answer-f6") {
+    api.update({
+      f6Answers: {
+        ...api.getState().f6Answers,
+        [id]: target.dataset.answer,
+      },
+    });
+    return;
+  }
+  if (action === "select-f6-suspect") {
+    api.update({ selectedF6Suspect: id, selectedF6Journey: null });
+    return;
+  }
+  if (action === "scroll-to-plan") {
+    const planHeading = root.querySelector("#f6-building-plan");
+    if (planHeading) {
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      planHeading.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    }
+    return;
+  }
   if (action === "select-floor") {
     api.update({ mapFloor: id === "all" ? "all" : Number(id) });
     return;
@@ -284,12 +305,6 @@ document.addEventListener("keydown", (event) => {
 
 document.addEventListener("change", (event) => {
   if (event.target.id === "interview-suspect") api.update({ interviewSuspect: event.target.value });
-  if (event.target.id === "f6-suspect") {
-    api.update({ selectedF6Suspect: event.target.value, selectedF6Journey: null });
-  }
-  if (event.target.id === "f6-journey") {
-    api.update({ selectedF6Journey: event.target.value });
-  }
 });
 
 document.addEventListener("submit", (event) => {

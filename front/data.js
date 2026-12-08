@@ -189,9 +189,9 @@ export function createDemoTrajectories() {
         toEndTime: to.endTime,
         routePlaceIds: route?.placeIds ?? [],
         routeFound: route !== null,
-        distanceMetres: route?.distanceMetres ?? 0,
+        distanceMetres: route ? route.distanceMetres : null,
         availableSeconds,
-        minimumTravelSeconds,
+        minimumTravelSeconds: route ? route.distanceMetres / 1.4 : null,
         feasible: route !== null && (from.placeId === to.placeId || availableSeconds >= minimumTravelSeconds),
       };
     });

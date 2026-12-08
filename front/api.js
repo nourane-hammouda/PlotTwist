@@ -17,6 +17,7 @@ const initialState = {
   interviewQuestion: "",
   accusation: null,
   f4Accusation: null,
+  f6Answers: {},
 };
 
 function readState() {

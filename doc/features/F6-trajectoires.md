@@ -37,9 +37,11 @@ verdict `feasible`. Si aucun chemin n’existe, `routeFound` vaut `false`, la li
 
 ## Parcours visuel
 
-Dans l’onglet **Chronologie**, la joueuse sélectionne un suspect puis un
-déplacement. La frise affiche les deux présences et le temps disponible ; le
-plan illustré met en surbrillance le trajet minimal. Le verdict précise si le
-temps suffit, si les créneaux se chevauchent ou si aucun chemin n’existe.
-L’animation du trajet respecte le réglage de réduction des animations du
-navigateur.
+Dans l’onglet **Chronologie**, la joueuse choisit un suspect et un déplacement.
+Elle compare les deux lieux, les horaires, la distance du plus court chemin
+calculée à **1,4 m/s** et l’itinéraire mis en évidence sur le plan, puis
+répond **Possible** ou **Impossible**. Si un suspect n’a qu’une seule
+déclaration enregistrée, celle-ci reste affichée pour contextualiser son alibi.
+Le jeu révèle ensuite si sa déduction est correcte et explique le résultat. Les
+choix précédents sont conservés dans la sauvegarde locale. L’animation du trajet
+respecte le réglage de réduction des animations du navigateur.

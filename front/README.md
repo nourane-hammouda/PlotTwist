@@ -11,6 +11,8 @@ l’autre. Les illustrations originales sont dans `assets/rooms/`. Si l’API es
 indisponible, la topologie fictive reste visitable avec un indicateur clair;
 F6 affiche alors un aperçu calculé depuis les déclarations et lieux fictifs,
 avec un indicateur qui distingue clairement ces résultats de ceux du backend.
+Dans F6, la joueuse doit d’abord répondre si le déplacement est possible ;
+le verdict et son explication ne s’affichent qu’après sa réponse.
 
 ## Démonstration avec l'API
 

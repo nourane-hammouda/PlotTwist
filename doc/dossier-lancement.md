@@ -70,6 +70,10 @@ Chaque livraison attribue **une feature nominative par membre** (soit 4 membres 
 | **v1.0.0 · 19/01** | **F9 · Le Plot Twist narratif** : Catalogue de twists, réécriture sous invariant de résolubilité (alibi masqué). *[sur F1, F3, F5]* | **F10 · Recalibration spatio-temporelle** : Glissement de la frise temporelle et convergence vers le lieu fatal. *[sur F2, F6]* | **F11 · La preuve pivot résolutoire** : Génération (par entropie de Shannon) de l'indice révélant le décalage temporel. *[sur F3, F7]* | **F12 · Reconstitution de la Vérité & Score** : Rejeu fluide animé de la vérité objective, alignement LCS et score. *[sur F4, F6, F8]* |
 :::
 
+Le rapport technique détaillé de F5, avec ses diagrammes de classes, de données
+et l’estimation de la part de l’IA, est disponible dans
+[Rapport F5 — Motifs de mensonges et secrets](feature-f5.md).
+
 La v0.1.0 livre la boucle minimale ; la v0.2.0 active le moteur de confrontation (Dijkstra, algèbre d'Allen, aveux) ; la v1.0.0 déploie le retournement temporel (*twist*) et le rejeu animé complet. La résolubilité et le déterminisme sont des **invariants de test stricts** vérifiés automatiquement.
 
 # Fiches techniques des features v0.1.0
@@ -91,7 +95,7 @@ La graine de démonstration `#AF42` contient cinq profils et cinq récits. F1 pe
 
 ### 3. Modèle métier et invariants
 
-`SuspectProfile` porte un UUID, une graine, un nom, un rôle et une biographie. `SubjectiveEvent` porte un UUID, une graine, un titre, une description facultative, un instant `Instant`, un type, un déclarant et des participants.
+`SuspectProfile` porte un UUID, une graine, un nom, un rôle et une biographie. `SubjectiveEvent` porte un UUID, une graine, un titre, une description facultative, un instant `Instant`, un type, un déclarant et des participants. Il accepte aussi `placeId` (identifiant F2 facultatif de pièce, limité à 100 caractères) et `endsAt` (`Instant` facultatif) pour permettre aux features dépendantes de situer et borner un récit. Les anciens appels restent valides et produisent `null` pour ces deux champs.
 
 | Type de récit | Signification |
 |---|---|
@@ -112,15 +116,15 @@ Le résumé compte tous les profils de la graine, tous ses récits et les relati
 
 Le flux est front → contrôleur REST → port entrant → `F1Service` → ports de persistance → adaptateurs JPA. Le contrôleur valide les entrées et convertit les réponses; le service orchestre les cas d’utilisation et vérifie l’appartenance des participants à la même graine. Les records du domaine restent indépendants de Spring et de JPA; les adaptateurs convertissent les modèles vers les entités.
 
-![Diagramme de classes F1 : couches applicatives, domaine et persistance](diagrams/f1-class-model.png)
+![Diagramme de classes F1 : couches applicatives, domaine et persistance](diagrams/f1-class-model.svg)
 
 ### 6. Persistance et schéma
 
-La migration Flyway V1 crée `suspect_profile`, `subjective_event` et `subjective_event_participant`. Les événements référencent leur déclarant; les participants sont stockés sous forme d’UUID dans une collection JPA, sans association Java `@ManyToMany`. Les clés étrangères protègent les identifiants; la cohérence de graine est vérifiée dans le service.
+La migration Flyway V1 crée `suspect_profile`, `subjective_event` et `subjective_event_participant`. La migration V8 ajoute les colonnes nullables `place_id VARCHAR(100)` et `ends_at TIMESTAMP WITH TIME ZONE` sans modifier les données existantes. `place_id` conserve l’identifiant textuel de F2; sa résolution vers une pièce est laissée aux consommateurs du récit. Les événements référencent leur déclarant; les participants sont stockés sous forme d’UUID dans une collection JPA, sans association Java `@ManyToMany`. Les clés étrangères protègent les identifiants; la cohérence de graine est vérifiée dans le service.
 
-![Schéma relationnel F1 : profils, événements et participants](diagrams/f1-data-model.png)
+![Schéma relationnel F1 : profils, événements et participants](diagrams/f1-data-model.svg)
 
-La configuration principale cible PostgreSQL et demande à Hibernate de valider le schéma Flyway. Les tests utilisent H2 en mémoire et désactivent Flyway. `F1Fixture` charge la graine si elle ne possède pas déjà de profils. La migration V6 aligne les données persistées sur la fixture actuelle et ajoute le cinquième suspect et son récit si nécessaire.
+La configuration principale cible PostgreSQL et demande à Hibernate de valider le schéma Flyway. `F1Fixture` charge la graine si elle ne possède pas déjà de profils. La migration V6 aligne les données persistées sur la fixture actuelle et ajoute le cinquième suspect et son récit si nécessaire. **Limite connue :** V6 utilise des constructions PostgreSQL qui ne passent pas sous H2; V6 est historique et reste inchangée. Les tests H2 désactivent donc Flyway (schéma Hibernate `create-drop`), tandis que l’exécution des migrations doit être validée sur PostgreSQL.
 
 ### 7. API REST
 
@@ -142,6 +146,8 @@ Exemple de création d’un récit :
   "title": "Gabriel voit Mina dans la galerie",
   "description": "Gabriel déclare avoir croisé Mina à 21 h.",
   "occurredAt": "2026-11-24T20:30:00Z",
+  "placeId": "r1",
+  "endsAt": "2026-11-24T21:00:00Z",
   "subjectType": "ACTIVITY",
   "declaredBy": "550e8400-e29b-41d4-a716-446655440000",
   "participants": [
@@ -151,7 +157,7 @@ Exemple de création d’un récit :
 }
 ```
 
-Les UUID illustrent le format et doivent être remplacés par des identifiants retournés par l’API pour la même graine. Une entrée invalide ou un invariant métier violé produit une erreur `400` au format `ProblemDetail`; une ressource absente produit `404`. La création d’un récit avec un profil inconnu échoue avant l’écriture.
+`placeId` et `endsAt` sont facultatifs; `placeId` utilise un identifiant de pièce de F2, par exemple `r1`. Les UUID illustrent le format et doivent être remplacés par des identifiants retournés par l’API pour la même graine. Une entrée invalide ou un invariant métier violé produit une erreur `400` au format `ProblemDetail`; une ressource absente produit `404`. La création d’un récit avec un profil inconnu échoue avant l’écriture.
 
 ### 8. Interface et parcours
 

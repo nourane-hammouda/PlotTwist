@@ -89,7 +89,7 @@
     <text x="805" y="321" class="small">Profil d’un suspect</text>
   </g>
   <g>
-    <rect x="785" y="385" width="285" height="250" rx="12" class="box-data"/>
+    <rect x="785" y="385" width="285" height="300" rx="12" class="box-data"/>
     <text x="805" y="415" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
     <text x="805" y="446" class="head">SubjectiveEvent</text>
     <line x1="785" y1="460" x2="1070" y2="460" class="divider"/>
@@ -98,7 +98,8 @@
     <text x="805" y="542" class="field">subjectType : SubjectType</text>
     <text x="805" y="568" class="field">declaredBy : UUID</text>
     <text x="805" y="594" class="field">participants : List&lt;UUID&gt;</text>
-    <text x="805" y="620" class="small">1 à 4 participants distincts</text>
+    <text x="805" y="620" class="field">placeId? : String · endsAt? : Instant</text>
+    <text x="805" y="655" class="small">1 à 4 participants distincts</text>
   </g>
   <g>
     <rect x="785" y="690" width="285" height="175" rx="12" class="box-data"/>

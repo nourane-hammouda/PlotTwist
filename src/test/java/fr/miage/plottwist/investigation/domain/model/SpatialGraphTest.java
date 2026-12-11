@@ -208,6 +208,43 @@ class SpatialGraphTest {
                 .isThrownBy(() -> graph.getDirectDistance(PlaceId.of("salon"), PlaceId.of("cave")));
     }
 
+    @Test
+    @DisplayName("findShortestRoute retourne le trajet de distance minimale")
+    void findShortestRoute_retourneLePlusCourtChemin() {
+        graph.addPlace(salon);
+        graph.addPlace(cuisine);
+        graph.addPlace(bureau);
+        graph.addDoorway(salon, bureau, 12.0);
+        graph.addDoorway(salon, cuisine, 3.0);
+        graph.addDoorway(cuisine, bureau, 4.0);
+
+        assertThat(graph.findShortestRoute(PlaceId.of("salon"), PlaceId.of("bureau")))
+                .isPresent()
+                .get()
+                .satisfies(route -> {
+                    assertThat(route.places()).containsExactly(salon, cuisine, bureau);
+                    assertThat(route.distanceMetres()).isEqualTo(7.0);
+                });
+    }
+
+    @Test
+    @DisplayName("findShortestRoute retourne un trajet vide si les pièces ne sont pas reliées")
+    void findShortestRoute_pieceIsolee_retourneVide() {
+        graph.addPlace(salon);
+        graph.addPlace(cave);
+
+        assertThat(graph.findShortestRoute(PlaceId.of("salon"), PlaceId.of("cave"))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("findShortestRoute lève une exception si une pièce n'existe pas")
+    void findShortestRoute_pieceInconnue_leveException() {
+        graph.addPlace(salon);
+
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> graph.findShortestRoute(PlaceId.of("salon"), PlaceId.of("absente")));
+    }
+
     // -------------------------------------------------------------------------
     // placeCount
     // -------------------------------------------------------------------------

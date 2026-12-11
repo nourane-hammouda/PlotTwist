@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class F4Service implements F4UseCases {
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter TIME_WITH_SECONDS_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private final F4DeclarationRepository declarations;
     private final F4GroundTruthRepository groundTruth;
@@ -93,9 +94,15 @@ public class F4Service implements F4UseCases {
                 record.suspectName(),
                 record.placeId(),
                 record.placeName(),
-                record.startTime().format(TIME_FORMAT),
-                record.endTime().format(TIME_FORMAT),
+                formatTime(record.startTime()),
+                formatTime(record.endTime()),
                 record.claimsAlone());
+    }
+
+    private String formatTime(LocalTime time) {
+        return time.getSecond() == 0 && time.getNano() == 0
+                ? time.format(TIME_FORMAT)
+                : time.format(TIME_WITH_SECONDS_FORMAT);
     }
 
     private ConflictView toView(Conflict conflict, Map<Declaration, String> idsByDeclaration) {

@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="980" viewBox="0 0 1960 980" role="img" aria-labelledby="title description">
+  <title id="title">F8 — diagramme de classes</title>
+  <desc id="description">Modèle métier F8 (Confrontation, Profile, Version, Secret, Trace, énumérations), moteur et convertisseur de temps, service applicatif, ports entrant et sortants, contrôleur REST et adaptateur mémoire.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#68589c"/>
+    </marker>
+    <marker id="triangle" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#fffdf8" stroke="#68589c"/>
+    </marker>
+    <style>
+      text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;fill:#252a3b}
+      .title{font-size:28px;font-weight:700}
+      .lane{fill:#fffdf8;stroke:#e3dccf;stroke-width:2}
+      .lane-title{font-size:17px;font-weight:700;letter-spacing:1px;fill:#68589c}
+      .box{fill:#fff;stroke:#68589c;stroke-width:2}
+      .domain{fill:#f4f1ff;stroke:#68589c;stroke-width:2}
+      .infra{fill:#f4f8fa;stroke:#6684a8;stroke-width:2}
+      .head{font-size:18px;font-weight:700}
+      .stereo{font-size:12px;font-weight:700;fill:#68589c}
+      .field{font-size:13px}
+      .small{font-size:11px;fill:#555b70}
+      .divider{stroke:#ddd6ca;stroke-width:1.5}
+      .edge{fill:none;stroke:#68589c;stroke-width:2;marker-end:url(#arrow)}
+      .impl{fill:none;stroke:#68589c;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#triangle)}
+      .label{font-size:11px;fill:#555b70}
+    </style>
+  </defs>
+  <rect width="1960" height="980" fill="#f7f3eb"/>
+  <text x="30" y="42" class="title">F8 · Mécanique de confrontation — diagramme de classes</text>
+
+  <rect x="25" y="70" width="1125" height="880" rx="14" class="lane"/>
+  <rect x="1170" y="70" width="410" height="880" rx="14" class="lane"/>
+  <rect x="1600" y="70" width="330" height="880" rx="14" class="lane"/>
+  <text x="45" y="103" class="lane-title">DOMAINE</text>
+  <text x="1190" y="103" class="lane-title">APPLICATION</text>
+  <text x="1620" y="103" class="lane-title">ADAPTATEURS ET CONFIG.</text>
+
+  <g>
+    <rect x="45" y="125" width="225" height="304" rx="10" class="domain"/>
+    <text x="62" y="152" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="62" y="181" class="head">Confrontation</text>
+    <line x1="45" y1="193" x2="270" y2="193" class="divider"/>
+    <text x="62" y="222" class="field">profile</text>
+    <text x="62" y="246" class="field">principalVersion</text>
+    <text x="62" y="270" class="field">secret</text>
+    <text x="62" y="294" class="field">state</text>
+    <text x="62" y="318" class="field">activeVersion / lastVersion</text>
+    <text x="62" y="342" class="field">composure : BigDecimal</text>
+    <text x="62" y="366" class="field">evidence · offTopicCount</text>
+    <text x="62" y="390" class="field">playerScore</text>
+    <text x="62" y="410" class="small">une instance par suspect</text>
+  </g>
+  <g>
+    <rect x="45" y="470" width="225" height="304" rx="10" class="domain"/>
+    <text x="62" y="497" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="62" y="526" class="head">ConfrontationProfile</text>
+    <line x1="45" y1="538" x2="270" y2="538" class="divider"/>
+    <text x="62" y="567" class="field">suspectId</text>
+    <text x="62" y="591" class="field">fallbackVersions</text>
+    <text x="62" y="615" class="field">initialComposure</text>
+    <text x="62" y="639" class="field">partialConfessionThreshold</text>
+    <text x="62" y="663" class="field">traceTypeMultipliers</text>
+    <text x="62" y="687" class="field">offTopicEffect</text>
+    <text x="62" y="711" class="field">offTopicClosureThreshold</text>
+    <text x="62" y="735" class="field">innocentOfMurder</text>
+    <text x="62" y="755" class="small">données de fixture</text>
+  </g>
+  <g>
+    <rect x="295" y="125" width="225" height="160" rx="10" class="domain"/>
+    <text x="312" y="152" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="312" y="181" class="head">ConfrontationVersion</text>
+    <line x1="295" y1="193" x2="520" y2="193" class="divider"/>
+    <text x="312" y="222" class="field">id : String</text>
+    <text x="312" y="246" class="field">declarations : List&lt;Declaration&gt;</text>
+    <text x="312" y="266" class="small">déclarations F4 réutilisées</text>
+  </g>
+  <g>
+    <rect x="295" y="325" width="225" height="208" rx="10" class="domain"/>
+    <text x="312" y="352" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="312" y="381" class="head">ConfrontationSecret</text>
+    <line x1="295" y1="393" x2="520" y2="393" class="divider"/>
+    <text x="312" y="422" class="field">type · title · description</text>
+    <text x="312" y="446" class="field">participants : List</text>
+    <text x="312" y="470" class="field">innocenteDuMeurtre</text>
+    <text x="312" y="494" class="field">provisional</text>
+    <text x="312" y="514" class="small">participants ordonnés</text>
+  </g>
+  <g>
+    <rect x="295" y="545" width="225" height="160" rx="10" class="domain"/>
+    <text x="312" y="572" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="312" y="601" class="head">ConfrontationTrace</text>
+    <line x1="295" y1="613" x2="520" y2="613" class="divider"/>
+    <text x="312" y="642" class="field">trace : Trace (F3)</text>
+    <text x="312" y="666" class="field">suspectId : String</text>
+    <text x="312" y="686" class="small">trace F8 attribuée à un suspect</text>
+  </g>
+  <g>
+    <rect x="295" y="730" width="225" height="160" rx="10" class="domain"/>
+    <text x="312" y="757" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="312" y="786" class="head">ConfrontationEvidence</text>
+    <line x1="295" y1="798" x2="520" y2="798" class="divider"/>
+    <text x="312" y="827" class="field">trace : Trace</text>
+    <text x="312" y="851" class="field">assessment</text>
+    <text x="312" y="871" class="small">preuve déjà posée</text>
+  </g>
+  <g>
+    <rect x="545" y="125" width="265" height="164" rx="10" class="domain"/>
+    <text x="562" y="152" class="stereo">&lt;&lt;enum&gt;&gt;</text>
+    <text x="562" y="181" class="head">ConfrontationState</text>
+    <line x1="545" y1="193" x2="810" y2="193" class="divider"/>
+    <text x="562" y="222" class="field">ASSURE · SUR_LA_DEFENSIVE</text>
+    <text x="562" y="246" class="field">AVEU_PARTIEL · AVEU_COMPLET</text>
+    <text x="562" y="270" class="field">FERME</text>
+  </g>
+  <g>
+    <rect x="545" y="305" width="265" height="164" rx="10" class="domain"/>
+    <text x="562" y="332" class="stereo">&lt;&lt;enum&gt;&gt;</text>
+    <text x="562" y="361" class="head">EvidenceAssessment</text>
+    <line x1="545" y1="373" x2="810" y2="373" class="divider"/>
+    <text x="562" y="402" class="field">COMPATIBLE · CONTRADICTION</text>
+    <text x="562" y="426" class="field">OFF_TOPIC · DUPLICATE</text>
+    <text x="562" y="450" class="field">TERMINAL</text>
+  </g>
+  <g>
+    <rect x="545" y="485" width="265" height="284" rx="10" class="domain"/>
+    <text x="562" y="512" class="stereo">&lt;&lt;enum&gt;&gt;</text>
+    <text x="562" y="541" class="head">ConfrontationEvent</text>
+    <line x1="545" y1="553" x2="810" y2="553" class="divider"/>
+    <text x="562" y="582" class="field">VERSION_CHANGED</text>
+    <text x="562" y="606" class="field">VERSION_EXHAUSTED</text>
+    <text x="562" y="630" class="field">NO_MORE_TO_SAY</text>
+    <text x="562" y="654" class="field">PARTIAL_CONFESSION</text>
+    <text x="562" y="678" class="field">FULL_CONFESSION</text>
+    <text x="562" y="702" class="field">CLOSED · INDIGNATION</text>
+    <text x="562" y="726" class="field">DUPLICATE_EVIDENCE</text>
+    <text x="562" y="750" class="field">TERMINAL_STATE</text>
+  </g>
+  <g>
+    <rect x="545" y="790" width="265" height="116" rx="10" class="domain"/>
+    <text x="562" y="817" class="stereo">&lt;&lt;enum&gt;&gt;</text>
+    <text x="562" y="846" class="head">ConfrontationSecretType</text>
+    <line x1="545" y1="858" x2="810" y2="858" class="divider"/>
+    <text x="562" y="887" class="field">VOL · CHANTAGE · MEURTRE</text>
+  </g>
+  <g>
+    <rect x="830" y="125" width="300" height="188" rx="10" class="domain"/>
+    <text x="847" y="152" class="stereo">&lt;&lt;record métier&gt;&gt;</text>
+    <text x="847" y="181" class="head">ConfrontationResult</text>
+    <line x1="830" y1="193" x2="1130" y2="193" class="divider"/>
+    <text x="847" y="222" class="field">confrontation · assessment</text>
+    <text x="847" y="246" class="field">events · composureChange</text>
+    <text x="847" y="270" class="field">playerScoreChange</text>
+    <text x="847" y="294" class="field">révélations (titre, texte, maillon)</text>
+  </g>
+  <g>
+    <rect x="830" y="370" width="300" height="204" rx="10" class="domain"/>
+    <text x="847" y="397" class="stereo">&lt;&lt;algorithme domaine&gt;&gt;</text>
+    <text x="847" y="426" class="head">ConfrontationEngine</text>
+    <line x1="830" y1="438" x2="1130" y2="438" class="divider"/>
+    <text x="847" y="467" class="field">start(profil, version, secret)</text>
+    <text x="847" y="491" class="field">applyEvidence(confr., trace)</text>
+    <text x="847" y="515" class="field">isContradicted(confr., decl.)</text>
+    <text x="847" y="535" class="small">filtrage O(V × P × D) · sans aléa</text>
+    <text x="847" y="555" class="small">BigDecimal : demi-points exacts</text>
+  </g>
+  <g>
+    <rect x="830" y="640" width="300" height="156" rx="10" class="domain"/>
+    <text x="847" y="667" class="stereo">&lt;&lt;algorithme domaine&gt;&gt;</text>
+    <text x="847" y="696" class="head">ConfrontationTimeConverter</text>
+    <line x1="830" y1="708" x2="1130" y2="708" class="divider"/>
+    <text x="847" y="737" class="field">contains(decl., instant, date, zone)</text>
+    <text x="847" y="757" class="small">LocalTime F4 → Instant Europe/Paris</text>
+    <text x="847" y="777" class="small">créneau [début, fin[ · fin ≤ début : J+1</text>
+  </g>
+  <g>
+    <rect x="1190" y="125" width="370" height="184" rx="10" class="box"/>
+    <text x="1207" y="152" class="stereo">&lt;&lt;port entrant&gt;&gt;</text>
+    <text x="1207" y="181" class="head">F8UseCases</text>
+    <line x1="1190" y1="193" x2="1560" y2="193" class="divider"/>
+    <text x="1207" y="222" class="field">findSuspects · findTraces</text>
+    <text x="1207" y="246" class="field">confront(suspectId, traceId)</text>
+    <text x="1207" y="270" class="field">reset()</text>
+    <text x="1207" y="290" class="small">records SuspectView, TraceView, ConfrontationResponse…</text>
+  </g>
+  <g>
+    <rect x="1190" y="370" width="370" height="204" rx="10" class="box"/>
+    <text x="1207" y="397" class="stereo">&lt;&lt;service applicatif&gt;&gt;</text>
+    <text x="1207" y="426" class="head">F8Service</text>
+    <line x1="1190" y1="438" x2="1560" y2="438" class="divider"/>
+    <text x="1207" y="467" class="field">Orchestre moteur, fixture et secrets</text>
+    <text x="1207" y="491" class="field">Construit les vues API et le journal</text>
+    <text x="1207" y="515" class="field">Un état par suspect, en mémoire</text>
+    <text x="1207" y="535" class="small">synchronized · reset() reconstruit les confrontations</text>
+    <text x="1207" y="555" class="small">seed #AF42 · 2026-11-24 · Europe/Paris</text>
+  </g>
+  <g>
+    <rect x="1190" y="640" width="370" height="184" rx="10" class="box"/>
+    <text x="1207" y="667" class="stereo">&lt;&lt;ports sortants&gt;&gt;</text>
+    <text x="1207" y="696" class="head">Sources de données</text>
+    <line x1="1190" y1="708" x2="1560" y2="708" class="divider"/>
+    <text x="1207" y="737" class="field">F8FixtureSource</text>
+    <text x="1207" y="761" class="field">SecretSource</text>
+    <text x="1207" y="785" class="field">F4DeclarationRepository (F4)</text>
+    <text x="1207" y="805" class="small">profils, traces, noms de lieux · secrets · déclarations</text>
+  </g>
+  <g>
+    <rect x="1620" y="125" width="290" height="184" rx="10" class="box"/>
+    <text x="1637" y="152" class="stereo">&lt;&lt;adaptateur entrant REST&gt;&gt;</text>
+    <text x="1637" y="181" class="head">F8Controller</text>
+    <line x1="1620" y1="193" x2="1910" y2="193" class="divider"/>
+    <text x="1637" y="222" class="field">GET /suspects · GET /traces</text>
+    <text x="1637" y="246" class="field">POST /confrontations</text>
+    <text x="1637" y="270" class="field">POST /reset</text>
+    <text x="1637" y="290" class="small">/api/v1/f8 · requête validée</text>
+  </g>
+  <g>
+    <rect x="1620" y="370" width="290" height="160" rx="10" class="box"/>
+    <text x="1637" y="397" class="stereo">&lt;&lt;adaptateur entrant REST&gt;&gt;</text>
+    <text x="1637" y="426" class="head">F8ExceptionHandler</text>
+    <line x1="1620" y1="438" x2="1910" y2="438" class="divider"/>
+    <text x="1637" y="467" class="field">404 : suspect ou trace inconnus</text>
+    <text x="1637" y="491" class="field">400 : requête invalide</text>
+    <text x="1637" y="511" class="small">ProblemDetail</text>
+  </g>
+  <g>
+    <rect x="1620" y="570" width="290" height="184" rx="10" class="infra"/>
+    <text x="1637" y="597" class="stereo">&lt;&lt;adaptateur sortant mémoire&gt;&gt;</text>
+    <text x="1637" y="626" class="head">InMemoryF8FixtureAdapter</text>
+    <line x1="1620" y1="638" x2="1910" y2="638" class="divider"/>
+    <text x="1637" y="667" class="field">3 profils · 15 traces · 3 secrets</text>
+    <text x="1637" y="691" class="field">implémente F8FixtureSource</text>
+    <text x="1637" y="715" class="field">implémente SecretSource</text>
+    <text x="1637" y="735" class="small">aucune base, aucune migration Flyway</text>
+  </g>
+  <g>
+    <rect x="1620" y="810" width="290" height="136" rx="10" class="infra"/>
+    <text x="1637" y="837" class="stereo">&lt;&lt;configuration Spring&gt;&gt;</text>
+    <text x="1637" y="866" class="head">F8Configuration</text>
+    <line x1="1620" y1="878" x2="1910" y2="878" class="divider"/>
+    <text x="1637" y="907" class="field">Crée F8Service (bean F8UseCases)</text>
+    <text x="1637" y="927" class="small">date de référence et fuseau de #AF42</text>
+  </g>
+
+  <path d="M1620 200 L1560 200" class="edge"/>
+  <text x="1566" y="192" class="label">délègue</text>
+  <path d="M1375 370 L1375 309" class="impl"/>
+  <text x="1382" y="358" class="label">implémente</text>
+  <path d="M1375 574 L1375 640" class="edge"/>
+  <text x="1382" y="596" class="label">lit</text>
+  <path d="M1620 700 L1560 700" class="impl"/>
+  <text x="1563" y="692" class="label">implémente</text>
+  <path d="M1190 450 L1130 450" class="edge"/>
+  <text x="1141" y="442" class="label">appelle</text>
+  <path d="M980 370 L980 313" class="edge"/>
+  <text x="987" y="329" class="label">produit</text>
+  <path d="M980 574 L980 640" class="edge"/>
+  <text x="987" y="596" class="label">utilise</text>
+</svg>

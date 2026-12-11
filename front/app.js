@@ -1,15 +1,9 @@
-import { api } from "./api.js?v=f4-interview-1";
-import { investigation } from "./data.js?v=f4-interview-1";
-import { renderSuspects } from "./suspects-view.js?v=feature-labels-2";
-import { api } from "./api.js?v=f4-validation-1";
+import { api } from "./api.js?v=f7-interface-recovery-1";
 import { createDemoTrajectories, investigation } from "./data.js?v=f6-game-5";
-import { renderSuspects } from "./suspects-view.js?v=feature-labels-2";
-import { renderTimeline } from "./timeline-view.js?v=f6-game-5";
-import { investigation } from "./data.js?v=f4-validation-1";
-import { renderSuspects } from "./suspects-view.js?v=f5-load-isolation-1";
+import { renderSuspects } from "./suspects-view.js?v=f7-interface-recovery-1";
 import { renderTimeline } from "./timeline-view.js?v=places-layout-3";
 import { renderClues } from "./clues-view.js";
-import { bindF4BoardInteractions, renderVerdict } from "./verdict-view.js?v=f8-balanced-1";
+import { bindF4BoardInteractions, renderVerdict } from "./verdict-view.js?v=f7-interface-recovery-1";
 
 const root = document.querySelector("#view-root");
 const toast = document.querySelector("#toast");

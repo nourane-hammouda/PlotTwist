@@ -37,6 +37,26 @@ class SubjectiveEventGraphTest {
     }
 
     @Test
+    void rejectsAnEndTimeThatIsNotAfterTheStartTime() {
+        UUID declarer = UUID.randomUUID();
+        Instant occurredAt = Instant.parse("2026-11-24T20:00:00Z");
+
+        assertThatThrownBy(() -> new SubjectiveEvent(
+                UUID.randomUUID(),
+                "#AF42",
+                "Alibi invalide",
+                null,
+                occurredAt,
+                SubjectiveEvent.SubjectType.ALIBI,
+                declarer,
+                List.of(declarer),
+                "loge-3",
+                occurredAt))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("endsAt must be after occurredAt");
+    }
+
+    @Test
     void buildsAParallelEdgeForEveryPairOfParticipants() {
         UUID lena = UUID.randomUUID();
         UUID marc = UUID.randomUUID();

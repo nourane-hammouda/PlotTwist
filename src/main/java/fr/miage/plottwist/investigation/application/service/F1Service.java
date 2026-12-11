@@ -10,9 +10,7 @@ import fr.miage.plottwist.investigation.domain.model.SuspectProfile;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.stereotype.Service;
 
-@Service
 public class F1Service implements F1UseCases {
     private final SuspectProfileRepository profiles;
     private final SubjectiveEventRepository events;

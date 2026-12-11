@@ -38,6 +38,9 @@ public record SubjectiveEvent(
         Objects.requireNonNull(occurredAt, "occurredAt is required");
         Objects.requireNonNull(subjectType, "subjectType is required");
         Objects.requireNonNull(declaredBy, "declaredBy is required");
+        if (endsAt != null && !occurredAt.isBefore(endsAt)) {
+            throw new IllegalArgumentException("endsAt must be after occurredAt");
+        }
         LinkedHashSet<UUID> uniqueParticipants = new LinkedHashSet<>(Objects.requireNonNull(participants, "participants is required"));
         if (uniqueParticipants.size() < 1 || uniqueParticipants.size() > 4) {
             throw new IllegalArgumentException("An event must involve between 1 and 4 distinct participants");

@@ -43,7 +43,14 @@ class F1ControllerTest {
         mockMvc.perform(get("/api/v1/f1/graph").param("seed", "#AF42"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.suspectCount").value(5))
-                .andExpect(jsonPath("$.eventCount").value(5));
+                .andExpect(jsonPath("$.eventCount").value(7));
+
+        mockMvc.perform(get("/api/v1/f1/events").param("seed", "#AF42"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.title == 'Éloïse affirme être seule en loge 3')].placeId")
+                        .value(contains("r3")))
+                .andExpect(jsonPath("$[?(@.title == 'Gabriel affirme être seul en loge 3')].endsAt")
+                        .value(contains("2026-11-24T20:25:00Z")));
     }
 
     @Test

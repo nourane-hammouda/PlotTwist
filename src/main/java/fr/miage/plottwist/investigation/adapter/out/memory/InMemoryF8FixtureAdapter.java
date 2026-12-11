@@ -1,10 +1,7 @@
 package fr.miage.plottwist.investigation.adapter.out.memory;
 
 import fr.miage.plottwist.investigation.application.port.out.F8FixtureSource;
-import fr.miage.plottwist.investigation.application.port.out.SecretSource;
 import fr.miage.plottwist.investigation.domain.model.ConfrontationProfile;
-import fr.miage.plottwist.investigation.domain.model.ConfrontationSecret;
-import fr.miage.plottwist.investigation.domain.model.ConfrontationSecretType;
 import fr.miage.plottwist.investigation.domain.model.ConfrontationTrace;
 import fr.miage.plottwist.investigation.domain.model.ConfrontationVersion;
 import fr.miage.plottwist.investigation.domain.model.Declaration;
@@ -21,7 +18,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 @Component
-public class InMemoryF8FixtureAdapter implements F8FixtureSource, SecretSource {
+public class InMemoryF8FixtureAdapter implements F8FixtureSource {
     private static final String SEED = "#AF42";
     private static final String ELOISE = "s1";
     private static final String GABRIEL = "s2";
@@ -107,32 +104,6 @@ public class InMemoryF8FixtureAdapter implements F8FixtureSource, SecretSource {
             evidence(THOMAS, "f8-af42-thomas-badge-foyer-2119", TraceType.ACCESS_BADGE,
                     "2026-11-24T20:19:00Z", "Second relevé du foyer", "Un second accès est confirmé dans le foyer.", "foyer"));
 
-    private final Map<String, List<ConfrontationSecret>> secrets = Map.of(
-            ELOISE,
-            List.of(new ConfrontationSecret(
-                    ConfrontationSecretType.VOL,
-                    "Le vol caché",
-                    "Secret provisoire : Gabriel a dérobé un objet précieux avec l'aide d'Éloïse. Leur mensonge sur leurs déplacements sert à cacher leur passage. L'objet et le récit définitif seront validés jeudi avec Nourane.",
-                    List.of(GABRIEL, ELOISE),
-                    true,
-                    true)),
-            GABRIEL,
-            List.of(new ConfrontationSecret(
-                    ConfrontationSecretType.VOL,
-                    "Le vol caché",
-                    "Secret provisoire : Gabriel a dérobé un objet précieux avec l'aide d'Éloïse. Leur mensonge sur leurs déplacements sert à cacher leur passage. L'objet et le récit définitif seront validés jeudi avec Nourane.",
-                    List.of(GABRIEL, ELOISE),
-                    true,
-                    true)),
-            THOMAS,
-            List.of(new ConfrontationSecret(
-                    ConfrontationSecretType.VOL,
-                    "Les partitions disparues",
-                    "Secret provisoire de la fixture : Thomas a dissimulé des partitions pour empêcher leur vente. Le détail narratif sera validé jeudi avec Nourane.",
-                    List.of(THOMAS),
-                    true,
-                    true)));
-
     @Override
     public List<ConfrontationProfile> findProfilesBySeed(String seed) {
         return SEED.equals(seed) ? profiles : List.of();
@@ -149,14 +120,6 @@ public class InMemoryF8FixtureAdapter implements F8FixtureSource, SecretSource {
             return null;
         }
         return LOCATION_NAMES.get(locationId);
-    }
-
-    @Override
-    public List<ConfrontationSecret> findBySeedAndSuspectId(String seed, String suspectId) {
-        if (!SEED.equals(seed)) {
-            return List.of();
-        }
-        return secrets.getOrDefault(suspectId, List.of());
     }
 
     private static ConfrontationVersion version(String id, Declaration... declarations) {

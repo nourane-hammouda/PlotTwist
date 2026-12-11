@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="980" viewBox="0 0 1960 980" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1040" viewBox="0 0 1960 1040" role="img" aria-labelledby="title description">
   <title id="title">F8 — diagramme de classes</title>
-  <desc id="description">Modèle métier F8 (Confrontation, Profile, Version, Secret, Trace, énumérations), moteur et convertisseur de temps, service applicatif, ports entrant et sortants, contrôleur REST et adaptateur mémoire.</desc>
+  <desc id="description">Modèle métier F8 (Confrontation, Profile, Version, Secret, Trace, énumérations), moteur et convertisseur de temps, service applicatif, ports entrant et sortants, contrôleur REST, fixture mémoire et adaptateur des secrets F5.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0L10 5L0 10z" fill="#68589c"/>
@@ -29,9 +29,9 @@
   <rect width="1960" height="980" fill="#f7f3eb"/>
   <text x="30" y="42" class="title">F8 · Mécanique de confrontation — diagramme de classes</text>
 
-  <rect x="25" y="70" width="1125" height="880" rx="14" class="lane"/>
-  <rect x="1170" y="70" width="410" height="880" rx="14" class="lane"/>
-  <rect x="1600" y="70" width="330" height="880" rx="14" class="lane"/>
+  <rect x="25" y="70" width="1125" height="950" rx="14" class="lane"/>
+  <rect x="1170" y="70" width="410" height="950" rx="14" class="lane"/>
+  <rect x="1600" y="70" width="330" height="950" rx="14" class="lane"/>
   <text x="45" y="103" class="lane-title">DOMAINE</text>
   <text x="1190" y="103" class="lane-title">APPLICATION</text>
   <text x="1620" y="103" class="lane-title">ADAPTATEURS ET CONFIG.</text>
@@ -224,22 +224,30 @@
     <text x="1637" y="511" class="small">ProblemDetail</text>
   </g>
   <g>
-    <rect x="1620" y="570" width="290" height="184" rx="10" class="infra"/>
+    <rect x="1620" y="570" width="290" height="150" rx="10" class="infra"/>
     <text x="1637" y="597" class="stereo">&lt;&lt;adaptateur sortant mémoire&gt;&gt;</text>
     <text x="1637" y="626" class="head">InMemoryF8FixtureAdapter</text>
     <line x1="1620" y1="638" x2="1910" y2="638" class="divider"/>
-    <text x="1637" y="667" class="field">3 profils · 15 traces · 3 secrets</text>
+    <text x="1637" y="667" class="field">3 profils · 15 traces · versions de repli</text>
     <text x="1637" y="691" class="field">implémente F8FixtureSource</text>
-    <text x="1637" y="715" class="field">implémente SecretSource</text>
-    <text x="1637" y="735" class="small">aucune base, aucune migration Flyway</text>
+    <text x="1637" y="711" class="small">aucune persistance propre à F8</text>
   </g>
   <g>
-    <rect x="1620" y="810" width="290" height="136" rx="10" class="infra"/>
-    <text x="1637" y="837" class="stereo">&lt;&lt;configuration Spring&gt;&gt;</text>
-    <text x="1637" y="866" class="head">F8Configuration</text>
-    <line x1="1620" y1="878" x2="1910" y2="878" class="divider"/>
-    <text x="1637" y="907" class="field">Crée F8Service (bean F8UseCases)</text>
-    <text x="1637" y="927" class="small">date de référence et fuseau de #AF42</text>
+    <rect x="1620" y="735" width="290" height="150" rx="10" class="infra"/>
+    <text x="1637" y="762" class="stereo">&lt;&lt;adaptateur sortant F5&gt;&gt;</text>
+    <text x="1637" y="791" class="head" style="font-size:15px">F5ConfrontationSecretAdapter</text>
+    <line x1="1620" y1="803" x2="1910" y2="803" class="divider"/>
+    <text x="1637" y="832" class="field">implémente SecretSource</text>
+    <text x="1637" y="856" class="field">lit les complots et mappe les IDs</text>
+    <text x="1637" y="876" class="small">F5 · F1 UUID → identifiants F4/F8</text>
+  </g>
+  <g>
+    <rect x="1620" y="900" width="290" height="120" rx="10" class="infra"/>
+    <text x="1637" y="927" class="stereo">&lt;&lt;configuration Spring&gt;&gt;</text>
+    <text x="1637" y="956" class="head">F8Configuration</text>
+    <line x1="1620" y1="968" x2="1910" y2="968" class="divider"/>
+    <text x="1637" y="995" class="field">Crée F8Service (bean F8UseCases)</text>
+    <text x="1637" y="1015" class="small">date et fuseau de référence #AF42</text>
   </g>
 
   <path d="M1620 200 L1560 200" class="edge"/>
@@ -250,6 +258,8 @@
   <text x="1382" y="596" class="label">lit</text>
   <path d="M1620 700 L1560 700" class="impl"/>
   <text x="1563" y="692" class="label">implémente</text>
+  <path d="M1620 815 L1560 815" class="impl"/>
+  <text x="1563" y="807" class="label">implémente</text>
   <path d="M1190 450 L1130 450" class="edge"/>
   <text x="1141" y="442" class="label">appelle</text>
   <path d="M980 370 L980 313" class="edge"/>

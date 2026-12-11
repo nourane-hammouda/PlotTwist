@@ -1,21 +1,27 @@
 # PlotTwist
 
-[![Rendu v0.1.0](https://img.shields.io/badge/rendu-v0.1.0-2f81f7?style=flat-square)](https://nourane-hammouda.github.io/PlotTwist/site/)
+[![Site F1–F8](https://img.shields.io/badge/site-F1--F8-2f81f7?style=flat-square)](https://nourane-hammouda.github.io/PlotTwist/site/)
 [![Livraison v0.1.0](https://img.shields.io/badge/livraison-v0.1.0-2da44e?style=flat-square)](https://github.com/nourane-hammouda/PlotTwist/tree/v0.1.0)
 [![Tag v0.1.0](https://img.shields.io/badge/tag-v0.1.0-8250df?style=flat-square)](https://github.com/nourane-hammouda/PlotTwist/tree/v0.1.0)
 [![Licence à définir](https://img.shields.io/badge/licence-%C3%A0_d%C3%A9finir-lightgrey?style=flat-square)](#licence)
 
-Application de génération et de résolution d’enquêtes policières interactives.
+Application d’enquête policière interactive, avec une génération procédurale
+complète comme objectif du projet.
 
 Projet de **Master 1 MIAGE Apprentissage**. La livraison **v0.1.0** est identifiée par le tag Git [`v0.1.0`](https://github.com/nourane-hammouda/PlotTwist/tree/v0.1.0), posé sur `main`.
+
+Les fonctionnalités F5 à F8 sont intégrées sur la branche `develop` ; elles ne
+sont pas encore publiées sous un tag v0.2.0. Les badges ci-dessus désignent donc
+la dernière release taguée, pas l’état de `develop`.
 
 ## Dossier de lancement
 
 - [Dossier de lancement — source Markdown](doc/dossier-lancement.md)
-- [Dossier de lancement — PDF](doc/dossier-lancement.pdf)
+- [Dossier de lancement — PDF v1.9](doc/dossier-lancement.pdf)
 - [Site de présentation — rendu en ligne](https://nourane-hammouda.github.io/PlotTwist/site/)
 
-Le dossier évoluera avec les livraisons du projet. Pour le recompiler après modification :
+Le PDF est généré depuis la source Markdown (version 1.9). Pour le recompiler
+après une modification du dossier :
 
 ```bash
 make -C doc dossier
@@ -25,7 +31,11 @@ Cette commande nécessite **Pandoc** et **WeasyPrint**.
 
 ## Le projet
 
-PlotTwist génère une enquête à partir de personnages, de lieux, de relations, d’événements et d’indices. Le joueur explore, interroge les suspects, puis formule une accusation.
+PlotTwist vise à générer une enquête à partir de personnages, de lieux, de
+relations, d’événements et d’indices. Le joueur explore, confronte les récits,
+puis formule une accusation. L’état actuel s’appuie encore sur la graine
+déterministe `#AF42` et plusieurs fixtures ; il ne constitue pas encore un
+générateur complet d’enquêtes.
 
 L’objectif est de produire des enquêtes **cohérentes et résolubles**, et non de simplement afficher des histoires préécrites. Le moteur doit notamment respecter les contraintes de chronologie et de déplacement, éviter les contradictions entre témoignages et indices, et laisser plusieurs pistes plausibles au début de la partie.
 
@@ -39,6 +49,23 @@ L’objectif est de produire des enquêtes **cohérentes et résolubles**, et no
 | **F4 — Verdict** | Détection d’incohérences entre déclarations et validation de l’accusation par rapport à la vérité terrain. |
 
 La graine de démonstration `#AF42` permet de retrouver les données de l’enquête.
+
+### Fonctionnalités intégrées sur `develop` — v0.2.0 non taguée
+
+| Feature | Fonctionnalité |
+|---|---|
+| **F5 — Motifs et complots secondaires** | Graphe de co-participation F1 et chemins courts BFS pour des intrigues prédéfinies de vol ou de chantage ; les chemins ne prouvent pas le secret. |
+| **F6 — Trajectoires** | Dijkstra sur le plan F2 et comparaison du temps de marche aux déclarations F4. |
+| **F7 — Interférences** | Relations d’Allen entre les événements F1 admissibles (alibis/location solitaires) et les traces F3 ; une durée absente vaut 15 minutes. |
+| **F8 — Confrontation** | Présentation d’une trace à un suspect, évolution d’un automate et révélation possible d’un complot secondaire F5 ; état conservé en mémoire. |
+
+F7, F8 et F6 ne créent pas de tables propres. F7 consomme les événements F1 et
+les traces F3. F8 garde ses profils, versions de repli et traces en fixture,
+mais lit les secrets dans les complots F5; Mina n’est pas confrontable dans ce
+périmètre et le verdict du meurtre reste séparé.
+Les migrations Flyway ont des versions uniques : V7 crée les tables F5, V8
+ajoute les champs facultatifs F1, et V9 ajoute les déclarations de démonstration
+F6. Flyway peut ainsi les appliquer dans l’ordre sur une base neuve.
 
 ## Équipe et comptes développeurs
 
@@ -76,12 +103,18 @@ Base de données — PostgreSQL / Flyway
 
 `GameSession` est le pivot du parcours joueur, sans remplacer les entités métier distinctes comme `Investigation`, les événements, les suspects et les indices.
 
-Les features F1 à F4 disposent de leur domaine, de cas d’utilisation et d’API. Les endpoints principaux sont :
+Les features F1 à F8 disposent de règles métier et d’endpoints ; certaines
+réutilisent des fixtures et certaines n’ont pas de persistance propre. Les
+endpoints principaux sont :
 
 - F1 : `/api/v1/f1/profiles`, `/api/v1/f1/events`, `/api/v1/f1/graph`
 - F2 : `/api/v1/places` et `/api/v1/places/topology`
 - F3 : `GET` et `POST /api/v1/f3/traces`
 - F4 : `/api/v1/f4/declarations`, `/api/v1/f4/conflicts` et `/api/v1/f4/accusations`
+- F5 : `/api/v1/f5/plots`, `/api/v1/f5/generate` et `/api/v1/f5/summary`
+- F6 : `GET /api/v1/f6/trajectories`
+- F7 : `GET /api/v1/f7/interferences`
+- F8 : `/api/v1/f8/suspects`, `/api/v1/f8/traces`, `/api/v1/f8/confrontations` et `/api/v1/f8/reset`
 
 Le projet utilise Maven, Java 21, Spring Boot, PostgreSQL, Flyway et JGraphT.
 
@@ -126,6 +159,10 @@ fr.miage.plottwist/
 
 ## Scénario principal
 
+Le scénario ci-dessous est la cible fonctionnelle. À ce jour, les parcours F1 à
+F8 s’appuient sur les fixtures et règles décrites dans le dossier ; la
+génération d’enquête et la reconstitution globale restent à compléter.
+
 1. Le joueur démarre une nouvelle enquête.
 2. Le moteur génère une enquête et vérifie sa cohérence.
 3. Le joueur explore les lieux, collecte des indices et interroge les suspects.
@@ -137,10 +174,14 @@ fr.miage.plottwist/
 |---|---|
 | **v0.0** | Socle technique commun, préalable aux features et hors quota des 12 |
 | **v0.1.0 — livrée** | F1 Récits, F2 Lieux, F3 Traces et F4 Verdict |
-| **v0.2.0 — envisagée** | Choix du coupable, trajets et alibis, scoring des fausses pistes, interrogatoire structuré |
-| **v1.0.0 — envisagée** | Vérification de résolubilité, détection spatio-temporelle, aide par gain d’information, explication de l’accusation |
+| **v0.2.0 — intégrée sur `develop`, non taguée** | F5 complots secondaires, F6 trajectoires, F7 interférences et F8 confrontation |
+| **v1.0.0 — objectif ultérieur** | Plot Twist temporel, vérification de résolubilité, reconstitution de la vérité et score |
 
-Chaque version comprend quatre features attribuées nominativement et développées de bout en bout. Une fixture et un contrat API par feature permettent de la tester et de la démontrer sans attendre les autres membres ; les objectifs détaillés et critères figurent dans le [dossier de lancement](doc/dossier-lancement.md).
+Chaque version planifie quatre features attribuées nominativement et intégrées
+au socle partagé. Selon le périmètre, une feature peut réutiliser les données
+d’une autre, une fixture ou une persistance existante ; elle ne crée pas
+nécessairement ses propres tables. Les objectifs détaillés, les dépendances et
+les limites figurent dans le [dossier de lancement](doc/dossier-lancement.md).
 
 ## Démarrage et tests
 

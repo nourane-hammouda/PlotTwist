@@ -1,4 +1,4 @@
-import { api } from "./api.js?v=f4-validation-1";
+import { api } from "./api.js?v=f7-interface-recovery-1";
 
 let loadStatus = "idle";
 let loadResult;

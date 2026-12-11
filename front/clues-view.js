@@ -4,6 +4,28 @@ const typeLabels = {
   PHYSICAL_TRACE: "TRACE PHYSIQUE",
 };
 
+const interferenceLabels = {
+  UBIQUITY: "UBIQUITÉ",
+  SOLITUDE_CONTRADICTED_BY_SUSPECT: "SOLITUDE CONTREDITE PAR UN SUSPECT",
+  SOLITUDE_CONTRADICTED_BY_TRACE: "SOLITUDE CONTREDITE PAR UNE TRACE",
+};
+
+const relationLabels = {
+  BEFORE: "avant",
+  MEETS: "touche",
+  OVERLAPS: "chevauche",
+  STARTS: "commence avec",
+  DURING: "pendant",
+  FINISHES: "finit avec",
+  EQUALS: "égal à",
+  AFTER: "après",
+  MET_BY: "touché par",
+  OVERLAPPED_BY: "chevauché par",
+  STARTED_BY: "commencé par",
+  CONTAINS: "contient",
+  FINISHED_BY: "fini avec",
+};
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replaceAll("&", "&amp;")
@@ -11,6 +33,16 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+function renderInterferences(state) {
+  const items = state.interferences ?? [];
+  const body = state.interferencesError
+    ? `<div class="empty-state" role="alert">${escapeHtml(state.interferencesError)}</div>`
+    : items.length
+      ? items.map((item) => `<article class="clue-card"><span class="tag">${escapeHtml(interferenceLabels[item.type] ?? item.type)}</span><p>${escapeHtml(item.first)}</p><p>${escapeHtml(item.second)}</p><footer><span>Relation temporelle : ${escapeHtml(relationLabels[item.relation] ?? item.relation)}</span></footer></article>`).join("")
+      : `<div class="empty-state">Aucune contradiction détectée pour cette graine.</div>`;
+  return `<section class="panel interference-panel"><div class="panel-heading"><div><h2>Interférences détectées</h2><p>Contradictions possibles entre les récits et les traces. Ce n'est pas une preuve de mensonge.</p></div><span class="section-overline">Algèbre d'Allen</span></div><div class="clue-list">${body}</div></section>`;
 }
 
 export function renderClues(root, state) {
@@ -65,7 +97,8 @@ export function renderClues(root, state) {
     <div class="clue-layout">
       <section class="panel"><div class="panel-heading"><div><h2>À examiner</h2><p>Les traces matérielles de cette enquête.</p></div><span class="section-overline">Fouille</span></div><div class="clue-toolbar"><input class="search-input" type="search" placeholder="Rechercher une trace, un lieu…" aria-label="Rechercher une trace" value="${escapeHtml(query)}" data-action="search-clues" /></div><div class="clue-list">${cards}</div>${state.tracesLoading ? "" : traceForm}</section>
       <aside class="panel inventory-panel"><span class="section-overline">TABLEAU DE DÉDUCTION</span><div class="suspicion-score"><div><strong>${Math.min(96, 18 + count * 20)}%</strong><span> niveau de suspicion</span></div><span>EN CONSTRUCTION</span></div><div class="suspicion-meter"><span style="width:${Math.min(96, 18 + count * 20)}%"></span></div><p>Les indices collectés font évoluer la piste. Une preuve n'est jamais une certitude seule.</p><div class="inventory-divider"></div><div class="mini-label">VOTRE CARNET <strong>${count} PIÈCE${count > 1 ? "S" : ""}</strong></div>${inventory || "<p>Aucun indice consigné pour le moment.</p>"}</aside>
-    </div>`;
+    </div>
+    ${renderInterferences(state)}`;
   const input = root.querySelector('[data-action="search-clues"]');
   if (input) {
     input.addEventListener("input", (event) => {

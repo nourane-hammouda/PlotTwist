@@ -129,11 +129,39 @@ export const investigation = {
     { id: "clue-3", title: "Poussière de colophane", category: "TRACE", place: "Les coulisses", description: "Des empreintes traversent la poussière vers une porte condamnée." },
     { id: "clue-4", title: "Le billet déchiré", category: "TÉMOIGNAGE", place: "La loge 3", description: "Quelques mots subsistent : « après le dernier acte, seul·e »." },
   ],
-  questions: [
-    { id: "alibi", label: "Revenir sur votre alibi", answer: "J'étais à la régie. Les lumières, c'est ma responsabilité… enfin, c'était." },
-    { id: "victim", label: "Parler de Victor Delatour", answer: "Il avait le don de transformer chaque répétition en règlement de comptes." },
-    { id: "clue", label: "Présenter le bouton de nacre", answer: "Ce bouton ? Il ne vient pas d'un costume de la troupe. Regardez la doublure, pas la scène." },
-  ],
+  contextInterviews: {
+    s1: [
+      { id: "eloise-alibi", question: "Tu affirmes être restée dans la loge 3. Que révèle le registre du badge à 21:12 ?", answer: "Je suis restée dans la loge. Un relevé de badge ne raconte pas toute l'histoire.", traceId: "aba7e034-657a-36b0-a9be-a14e8293bec1" },
+      { id: "eloise-second-access", question: "Le badge ouvre encore la scène à 21:16. Qui l'a utilisé ?", answer: "Le registre confirme un accès, pas l'identité de la personne qui est passée.", traceId: "8616e0b5-2d91-34c8-a40c-fc044bbdd4c4" },
+      { id: "eloise-fibres", question: "Pourquoi des fibres de velours sont-elles relevées près de la loge ?", answer: "Je ne sais pas d'où viennent ces fibres.", traceId: "ee5d72dc-73a3-33b8-9a86-acd18fffab6c" },
+      { id: "eloise-late-access", question: "Une autre ouverture de badge est enregistrée à 21:26. Que peux-tu en dire ?", answer: "Je ne me souviens pas de cette ouverture.", traceId: "c2b462cf-480b-3645-8693-f1ce6809833b" },
+      { id: "eloise-glass", question: "Comment expliquer l'éclat de verre retrouvé sur la scène à 21:27 ?", answer: "Cet éclat ne prouve pas à lui seul qui se trouvait sur scène.", traceId: "3ae8d55b-2ea7-37f1-8ce6-8b2844296a71" },
+      { id: "eloise-curtain-trace", question: "Une empreinte récente est relevée près du rideau. Est-ce la tienne ?", answer: "Je ne peux pas identifier cette empreinte.", traceId: "906acdca-0cd3-33f1-8cd7-025a01629712" },
+    ],
+    s2: [
+      { id: "gabriel-stage-access", question: "Ton badge de régie ouvre la scène à 21:16. Pourquoi ?", answer: "Je gérais les accès. Un journal de badge ne dit pas qui s'est déplacé.", traceId: "cec52086-74ac-38a0-8e84-9e5c16ac4d3b" },
+      { id: "gabriel-lodge-fibres", question: "Des fibres sont retrouvées près de la loge 3 à 21:21. Qu'y faisais-tu ?", answer: "La loge était un point de passage. Cela ne dit pas ce que j'y faisais.", traceId: "33cf743e-05de-316e-ab0e-69aa8d7a7477" },
+      { id: "gabriel-foyer-glass", question: "Un éclat de verre est retrouvé dans le foyer. Le reconnais-tu ?", answer: "Je ne sais pas qui a laissé cet éclat.", traceId: "236360a8-a0b3-3e6c-b18f-622d8384be71" },
+      { id: "gabriel-foyer-trace", question: "Une trace relie le foyer au passage vers la scène. Comment l'expliques-tu ?", answer: "Je ne peux plus prétendre que je n'ai pas traversé le foyer.", traceId: "66da1fe1-5f4c-372c-b858-370531be54c3" },
+    ],
+    s3: [
+      { id: "leonard-partition", question: "Victor menaçait de révéler une affaire de plagiat. Que dit la partition annotée ?", answer: "Le dossier évoque une mesure réécrite à l'encre fraîche. Vérifie la partition avant de tirer une conclusion.", clueId: "clue-2" },
+      { id: "leonard-alibi", question: "Où te situais-tu entre 21:30 et 21:40 ?", answer: "Ta déclaration F4 te place dans les coulisses pendant ce créneau.", declarationId: "d6" },
+      { id: "leonard-conflict", question: "Quel lien le dossier relève-t-il entre toi et Gabriel ?", answer: "Le dossier indique un conflit. Compare les déclarations, sans confondre tension et preuve.", clueId: "clue-2" },
+    ],
+    s4: [
+      { id: "mina-hidden-passage", question: "Tu connais les passages dissimulés derrière la scène. Quelle trace faut-il examiner ?", answer: "La poussière de colophane porte des empreintes vers une porte condamnée.", clueId: "clue-3" },
+      { id: "mina-overlapping-claims", question: "Tes déclarations te placent sur scène puis à la régie pendant un même créneau. Comment vérifier ?", answer: "Les deux déclarations se chevauchent de 21:50 à 22:00. Compare-les sur le tableau F4.", declarationIds: ["d3", "d4"] },
+      { id: "mina-button", question: "Un bouton de nacre a été retrouvé près du rideau. Que peut-il apporter ?", answer: "C'est une pièce matérielle à relier aux autres indices, pas une conclusion à elle seule.", clueId: "clue-1" },
+    ],
+    s5: [
+      { id: "thomas-coulisses", question: "Tu dis être resté au piano. Que révèle la trace dans les coulisses à 21:15 ?", answer: "J'étais au piano pendant presque toute la représentation.", traceId: "09701a17-4c67-30f3-98b4-6bb9095b4447" },
+      { id: "thomas-foyer-access", question: "Un accès est enregistré dans le foyer à 21:16. Comment l'expliques-tu ?", answer: "Le registre donne un lieu et une heure. Il reste à vérifier si j'y suis passé.", traceId: "49475dcd-c775-3454-80e1-5b1984ccdb18" },
+      { id: "thomas-foyer-glass", question: "Un éclat de verre est retrouvé près du foyer à 21:17. Le reconnais-tu ?", answer: "Un éclat ne dit pas qui l'a laissé ni pourquoi.", traceId: "cf085801-b767-3434-85ce-d73c13a5fd0b" },
+      { id: "thomas-footprint", question: "Une empreinte traverse le foyer vers les coulisses. Que s'est-il passé ?", answer: "Je ne peux pas expliquer cette trace depuis le piano.", traceId: "4352eca8-3b58-3075-a27d-253a9311856e" },
+      { id: "thomas-second-access", question: "Un second accès est confirmé dans le foyer à 21:19. Que caches-tu ?", answer: "Ne reliez pas chaque accès à ce qui s'est passé sur scène.", traceId: "e52b4cef-bf8a-3116-88d0-d91d5ea9dcda" },
+    ],
+  },
   solution: { suspectId: "s4", motive: "Protéger un secret", clueIds: ["clue-1", "clue-3"] },
 };
 

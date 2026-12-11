@@ -1,4 +1,4 @@
-import { investigation } from "./data.js?v=f4-validation-1";
+import { investigation } from "./data.js?v=f4-interview-1";
 
 const STORAGE_KEY = "plottwist.game-state";
 const USE_MOCK = false;
@@ -14,7 +14,7 @@ const initialState = {
   activeRoomId: null,
   mapFloor: "all",
   interviewSuspect: "s2",
-  interviewQuestion: "",
+  interviewHistoryBySuspect: {},
   accusation: null,
   f4Accusation: null,
   f6Answers: {},
@@ -131,6 +131,21 @@ export const api = {
     }
     return result;
   },
+  getF8Suspects() {
+    return request("/f8/suspects");
+  },
+  getF8Traces() {
+    return request("/f8/traces");
+  },
+  confrontF8(suspectId, traceId) {
+    return request("/f8/confrontations", {
+      method: "POST",
+      body: JSON.stringify({ suspectId, traceId }),
+    });
+  },
+  resetF8() {
+    return request("/f8/reset", { method: "POST" });
+  },
   listTraces(seed) {
     return request(`/f3/traces?seed=${encodeURIComponent(seed)}`);
   },
@@ -139,6 +154,9 @@ export const api = {
       method: "POST",
       body: JSON.stringify(trace),
     });
+  },
+    listInterferences(seed) {
+    return request(`/f7/interferences?seed=${encodeURIComponent(seed)}`);
   },
   async startSession(seed) {
     const session = await request("/sessions", {

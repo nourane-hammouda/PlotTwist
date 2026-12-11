@@ -376,7 +376,7 @@ F4 repère des incompatibilités simples entre déclarations de suspects et perm
 
 ### 2. Périmètre et scénarios
 
-Pour la fixture `#AF42`, le joueur consulte six déclarations et leurs intervalles, observe les conflits détectés, choisit une paire en conflit puis désigne celle qu’il pense mensongère. Le serveur compare l’accusation à la vérité terrain et renvoie un verdict booléen.
+Pour la fixture `#AF42`, le joueur consulte les déclarations et leurs intervalles, observe les conflits détectés, choisit une paire en conflit puis désigne celle qu’il pense mensongère. Le serveur compare l’accusation à la vérité terrain et renvoie un verdict booléen.
 
 ### 3. Modèle métier et invariants
 
@@ -405,8 +405,10 @@ La fixture contient :
 | d4 | Mina Sorel | Régie | 21:50–22:10 | Non |
 | d5 | Thomas Rivière | Scène | 21:10–21:20 | Non |
 | d6 | Léonard Faye | Coulisses | 21:30–21:40 | Non |
+| d7 | Thomas Rivière | Régie | 21:20:10–21:21 | Non |
+| d8 | Thomas Rivière | Scène | 21:21:01–21:22 | Non |
 
-d1/d2 produisent `SOLITUDE_CONTREDITE` de 21:15 à 21:25; d3/d4 produisent `UBIQUITY` de 21:50 à 22:00. d3 et d6 se touchent à 21:40 sans chevauchement. La vérité terrain désigne d1 et d3 comme mensongères.
+d1/d2 produisent `SOLITUDE_CONTREDITE` de 21:15 à 21:25; d3/d4 produisent `UBIQUITY` de 21:50 à 22:00. d3 et d6 se touchent à 21:40 sans chevauchement. d5/d7/d8 ajoutent deux déplacements sans chevauchement pour F6 : Thomas dispose de 10 secondes pour parcourir les 14 mètres entre la scène et la régie, puis d’une seule seconde pour revenir à la scène. La vérité terrain désigne d1 et d3 comme mensongères.
 
 ### 5. Architecture et diagramme de classes
 

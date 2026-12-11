@@ -2,6 +2,9 @@ import { api } from "./api.js?v=f4-interview-1";
 import { investigation } from "./data.js?v=f4-interview-1";
 import { renderSuspects } from "./suspects-view.js?v=feature-labels-2";
 import { api } from "./api.js?v=f4-validation-1";
+import { createDemoTrajectories, investigation } from "./data.js?v=f6-game-5";
+import { renderSuspects } from "./suspects-view.js?v=feature-labels-2";
+import { renderTimeline } from "./timeline-view.js?v=f6-game-5";
 import { investigation } from "./data.js?v=f4-validation-1";
 import { renderSuspects } from "./suspects-view.js?v=f5-load-isolation-1";
 import { renderTimeline } from "./timeline-view.js?v=places-layout-3";
@@ -21,6 +24,7 @@ let tracesError = "";
 let loadedTraceSeed = null;
 let loadingTraceSeed = null;
 let topologyState = { status: "idle", data: null, error: null };
+let trajectoryState = { status: "idle", data: null, error: null };
 let verdictDraft = null;
 let verdictError = "";
 
@@ -106,6 +110,28 @@ function loadTopology() {
     });
 }
 
+function loadTrajectories() {
+  if (trajectoryState.status === "loading" || trajectoryState.status === "ready") return;
+  trajectoryState = { status: "loading", data: null, error: null };
+  render();
+
+  api.getF6Trajectories()
+    .then((trajectories) => {
+      if (!Array.isArray(trajectories)) {
+        throw new Error("La réponse API ne contient pas de trajets valides.");
+      }
+      trajectoryState = { status: "ready", data: trajectories, error: null, isDemo: false };
+      render();
+    })
+    .catch((error) => {
+      const demoTrajectories = createDemoTrajectories();
+      trajectoryState = demoTrajectories.length > 0
+        ? { status: "ready", data: demoTrajectories, error, isDemo: true }
+        : { status: "error", data: null, error };
+      render();
+    });
+}
+
 function renderOverview(state) {
   const count = state.discoveredClues.length;
   const faces = investigation.suspects.map((suspect) => `<span class="face" title="${suspect.name}">${suspect.initial.slice(0, 1)}</span>`).join("");
@@ -142,8 +168,9 @@ function render() {
   if (state.activeTab === "suspects") {
     renderSuspects(root, state);
   } else if (state.activeTab === "timeline") {
-    renderTimeline(root, state, topologyState);
+    renderTimeline(root, state, topologyState, trajectoryState, f4BoardData);
     if (topologyState.status === "idle") loadTopology();
+    if (trajectoryState.status === "idle") loadTrajectories();
   } else if (state.activeTab === "clues") {
     renderClues(root, {
       ...state,
@@ -277,6 +304,35 @@ document.addEventListener("click", (event) => {
   }
   if (action === "retry-topology") {
     loadTopology();
+    return;
+  }
+  if (action === "retry-f6") {
+    loadTrajectories();
+    return;
+  }
+  if (action === "select-f6-journey") {
+    api.update({ selectedF6Journey: id });
+    return;
+  }
+  if (action === "answer-f6") {
+    api.update({
+      f6Answers: {
+        ...api.getState().f6Answers,
+        [id]: target.dataset.answer,
+      },
+    });
+    return;
+  }
+  if (action === "select-f6-suspect") {
+    api.update({ selectedF6Suspect: id, selectedF6Journey: null });
+    return;
+  }
+  if (action === "scroll-to-plan") {
+    const planHeading = root.querySelector("#f6-building-plan");
+    if (planHeading) {
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      planHeading.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    }
     return;
   }
   if (action === "select-floor") {

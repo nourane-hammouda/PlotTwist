@@ -11,6 +11,8 @@ let f4BoardData = null;
 let f4BoardRequestId = 0;
 let toastTimer;
 let traces = [];
+let interferences = [];
+let interferencesError = "";
 let tracesLoading = false;
 let tracesError = "";
 let loadedTraceSeed = null;
@@ -24,11 +26,29 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove("visible"), 2600);
 }
 
+async function loadInterferences(seed) {
+  try {
+    const result = await api.listInterferences(seed);
+    if (api.getState().seed !== seed) return;
+    if (!Array.isArray(result)) throw new Error("La réponse des interférences est invalide.");
+    interferences = result;
+    interferencesError = "";
+  } catch (error) {
+    if (api.getState().seed !== seed) return;
+    interferences = [];
+    interferencesError = error.message;
+  }
+}
+
 async function loadTraces() {
   const seed = api.getState().seed;
   if (loadedTraceSeed === seed || loadingTraceSeed === seed) return;
 
-  if (loadedTraceSeed !== seed) traces = [];
+  if (loadedTraceSeed !== seed) {
+    traces = [];
+    interferences = [];
+    interferencesError = "";
+  }
   loadingTraceSeed = seed;
   tracesLoading = true;
   tracesError = "";
@@ -40,6 +60,7 @@ async function loadTraces() {
 
     traces = result;
     loadedTraceSeed = seed;
+    await loadInterferences(seed);
     const traceIds = new Set(traces.map((trace) => trace.id));
     const discoveredClues = api.getState().discoveredClues.filter((id) => traceIds.has(id));
     if (discoveredClues.length !== api.getState().discoveredClues.length) {
@@ -124,6 +145,8 @@ function render() {
       traces,
       tracesLoading,
       tracesError,
+      interferences,
+      interferencesError,
       onSearch: (clueQuery) => api.update({ clueQuery }),
     });
   } else if (state.activeTab === "verdict") {
@@ -278,6 +301,7 @@ document.addEventListener("submit", (event) => {
       loadedTraceSeed = seed;
       tracesError = "";
       render();
+      void loadInterferences(seed).then(render);
       showToast("Trace matérielle enregistrée.");
     }).catch((error) => {
       showToast(`Impossible d'enregistrer la trace : ${error.message}`);

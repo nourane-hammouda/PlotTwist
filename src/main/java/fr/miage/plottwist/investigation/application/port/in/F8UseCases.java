@@ -58,7 +58,8 @@ public interface F8UseCases {
             String title,
             String description,
             boolean provisional,
-            List<String> participants) {}
+            List<String> participants,
+            boolean innocentOfMurder) {}
 
     record ConfrontationResponse(
             String suspectId,

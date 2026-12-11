@@ -7,7 +7,9 @@ const f8View = {
   traces: [],
   selectedTraceId: null,
   selectedSuspectId: null,
-  replyBySuspect: {},
+  lastReaction: null,
+  flip: null,
+  journalOpen: false,
   message: "",
   requestId: 0,
   busySuspectId: null,
@@ -72,13 +74,6 @@ function f8VisibleVersion(suspect) {
   return activeVersion.length > 0 ? activeVersion : suspect.lastVersion ?? [];
 }
 
-function f8VersionLabel(versionId) {
-  if (!versionId) return "";
-  if (versionId === "principal") return "Version principale";
-  const fallbackNumber = versionId.match(/(?:repli|fallback)-(\d+)$/i)?.[1];
-  return fallbackNumber ? `Repli ${fallbackNumber}` : versionId;
-}
-
 function f8NumberLabel(value) {
   return Number(value).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 }
@@ -111,110 +106,231 @@ function f8DeclarationForSlot(suspect, slot) {
   );
 }
 
+// Style « équilibré » : l'icône et la couleur portent le sens, un mot le confirme.
+const f8StateWords = {
+  ASSURE: "Assuré",
+  SUR_LA_DEFENSIVE: "Inquiet",
+  AVEU_PARTIEL: "Aveu",
+  AVEU_COMPLET: "Aveu",
+  FERME: "Fermé",
+};
+
+const f8TraceWords = {
+  ACCESS_BADGE: "Badge",
+  BROKEN_GLASS: "Verre",
+  PHYSICAL_TRACE: "Trace",
+};
+
+// Accord repris des textes de l'enquête (fiches suspects et spec F8).
+const f8NotMurdererLabels = {
+  s1: "pas la meurtrière",
+  s2: "pas le meurtrier",
+  s5: "pas le meurtrier",
+};
+
+const f8IconPaths = {
+  r1: '<path d="M3 4h18M5 4v15c2.5 0 3.5-4 3.5-8M19 4v15c-2.5 0-3.5-4-3.5-8M5 19h14"/>',
+  r2: '<path d="M7 3v18M17 3v18M7 8h10M7 13h10M7 18h10"/>',
+  r3: '<rect x="6" y="3" width="12" height="14" rx="6"/><path d="M12 17v4M8.5 21h7"/>',
+  r4: '<path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="7" r="2"/>',
+  foyer: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 12a2 2 0 0 1 4 0v3h10v-3a2 2 0 0 1 4 0v5H3zM6 17v2M18 17v2"/>',
+  place: '<path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
+  ACCESS_BADGE: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16.5h7M10 3v2.5h4V3"/>',
+  BROKEN_GLASS: '<path d="M4 4l6 7-4 9M10 11l10-7M10 11l4 9M10 11l10 3"/>',
+  PHYSICAL_TRACE: '<path d="M8 3c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM6.5 15h3v2a1.5 1.5 0 0 1-3 0zM16 7c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM14.5 19h3v.2a1.5 1.5 0 0 1-3 0z"/>',
+  VOL: '<path d="M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l3 18 3-18"/>',
+  CHANTAGE: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  MEURTRE: '<path d="M12 2l2 4v9h-4V6zM7 15h10M12 15v7"/>',
+  denied: '<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor" stroke="none"/>',
+};
+
+function f8Icon(name) {
+  const paths = f8IconPaths[name] ?? f8IconPaths.place;
+  return `<svg class="f8-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths}</svg>`;
+}
+
+function f8RoomWord(placeName) {
+  const word = String(placeName ?? "").replace(/^(la|le|les|l')\s*/i, "").trim();
+  return word ? word.charAt(0).toUpperCase() + word.slice(1) : "Lieu inconnu";
+}
+
+function f8RoomKey(placeId) {
+  return f8IconPaths[placeId] && /^(r\d|foyer)$/.test(placeId) ? placeId : "place";
+}
+
+function f8RoomChip(placeId, placeName, extraClass = "") {
+  const key = f8RoomKey(placeId);
+  return `<span class="f8-room f8-room--${escapeF8(key)}${extraClass ? ` ${extraClass}` : ""}">${f8Icon(key)}<span>${escapeF8(f8RoomWord(placeName))}</span></span>`;
+}
+
+function f8DeniedChip(placeName) {
+  return `<span class="f8-denied" title="${escapeF8(f8RoomWord(placeName))} : démentie par une preuve">${f8Icon("denied")}<span>Démentie</span></span>`;
+}
+
+function f8FirstName(name) {
+  return String(name ?? "").split(/\s+/)[0] ?? "";
+}
+
+function f8Initials(name) {
+  return String(name ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+}
+
+function f8FirstSentence(text) {
+  const value = String(text ?? "").trim();
+  return value.match(/^.*?[.!?…](?=\s|$)/)?.[0] ?? value;
+}
+
+function f8ComposureLevel(suspect) {
+  const ratio = Number(suspect.composure) / Number(suspect.initialComposure);
+  return ratio > 0.66 ? "high" : ratio > 0.33 ? "medium" : "low";
+}
+
+function f8ComposureDots(suspect) {
+  const composure = Number(suspect.composure);
+  const total = Math.ceil(Number(suspect.initialComposure));
+  const dots = Array.from({ length: total }, (_, index) => {
+    const fill = composure >= index + 1 ? "full" : composure > index ? "half" : "empty";
+    return `<span class="f8-dot f8-dot--${fill}"></span>`;
+  }).join("");
+  return `<span class="f8-dots f8-dots--${f8ComposureLevel(suspect)}" role="img" aria-label="Sang-froid ${escapeF8(f8NumberLabel(composure))} sur ${escapeF8(f8NumberLabel(suspect.initialComposure))}">${dots}</span>`;
+}
+
+function f8AlibiCell(suspect, slot) {
+  const declaration = f8DeclarationForSlot(suspect, slot);
+  if (!declaration) return `<td><span class="f8-room-empty" aria-label="Aucune déclaration">—</span></td>`;
+
+  const flip = f8View.flip?.suspectId === suspect.id
+    ? f8DeclarationForSlot({ activeVersion: f8View.flip.previousVersion }, slot)
+    : null;
+  if (flip && flip.placeId !== declaration.placeId) {
+    return `<td><span class="f8-flip" aria-label="${escapeF8(f8RoomWord(flip.placeName))} démentie, nouvelle version : ${escapeF8(f8RoomWord(declaration.placeName))}"><span class="f8-flip-face f8-flip-face--front">${f8DeniedChip(flip.placeName)}</span><span class="f8-flip-face f8-flip-face--back">${f8RoomChip(declaration.placeId, declaration.placeName)}</span></span></td>`;
+  }
+  if (declaration.contradicted) return `<td>${f8DeniedChip(declaration.placeName)}</td>`;
+  return `<td>${f8RoomChip(declaration.placeId, declaration.placeName, suspect.versionsExhausted ? "f8-room--faded" : "")}</td>`;
+}
+
+function f8ReactionRow(suspect, columnCount) {
+  const reaction = f8View.lastReaction;
+  if (!reaction || reaction.suspectId !== suspect.id) return "";
+  const change = Number(reaction.composureChange);
+  const changeClass = change < 0 ? "down" : change > 0 ? "up" : "flat";
+  const score = reaction.playerScoreChange < 0
+    ? `<span class="f8-score-change" title="Score du joueur">Score ${escapeF8(f8SignedNumberLabel(reaction.playerScoreChange))}</span>`
+    : "";
+  return `<tr class="f8-reaction-row"><td colspan="${columnCount}">
+    <p class="f8-bubble f8-bubble--${escapeF8(String(reaction.assessment ?? "").toLowerCase())}" role="status">
+      <span class="f8-bubble-text">« ${escapeF8(f8FirstSentence(reaction.reply))} »</span>
+      <span class="f8-delta f8-delta--${changeClass}" aria-label="Variation du sang-froid ${escapeF8(f8SignedNumberLabel(change))}">${escapeF8(change === 0 ? "±0" : f8SignedNumberLabel(change).replace("-", "−"))}</span>
+      ${score}
+    </p>
+  </td></tr>`;
+}
+
+function f8SecretCard(suspect) {
+  const secret = suspect.revealedSecret;
+  if (!secret) return "";
+  const chain = (secret.participants ?? []).map((participant) => {
+    const isNext = participant === suspect.nextParticipantName;
+    return `<span${isNext ? ' class="f8-secret-next" title="Maillon suivant"' : ""}>${escapeF8(f8FirstName(participant))}</span>`;
+  }).join(" → ");
+  const innocence = secret.innocentOfMurder
+    ? ` · ${escapeF8(f8FirstName(suspect.name))}, ${escapeF8(f8NotMurdererLabels[suspect.id] ?? "innocent·e du meurtre")}`
+    : "";
+  const details = [secret.description, secret.provisional ? "Secret provisoire : narration à valider avec Nourane." : ""]
+    .filter(Boolean)
+    .join(" ");
+  return `<article class="f8-secret-card f8-secret-card--${escapeF8(String(secret.type).toLowerCase())}"${details ? ` title="${escapeF8(details)}"` : ""}>
+    ${f8Icon(secret.type)}
+    <div><h4>${escapeF8(secret.title)}</h4><p>${chain}${innocence}</p></div>
+  </article>`;
+}
+
+function f8JournalMarkup() {
+  const entries = f8View.suspects
+    .flatMap((suspect) => suspect.journal ?? [])
+    .sort((first, second) => second.sequence - first.sequence);
+  if (entries.length === 0) return "";
+  const items = entries.map((entry) => `<li>
+      <span class="f8-journal-token">${f8Icon(entry.traceType)}${escapeF8(f8TraceWords[entry.traceType] ?? entry.traceType)} · ${escapeF8(f8TimeLabel(entry.traceTimestamp))}</span>
+      <strong>${escapeF8(f8FirstName(entry.suspectName))}</strong>
+      <span>« ${escapeF8(entry.reply)} »</span>
+      <small>${escapeF8(f8AssessmentLabels[entry.assessment] ?? entry.assessment)} · ${escapeF8(f8StateWords[entry.state] ?? entry.state)} · ${escapeF8(f8NumberLabel(entry.composureBefore))} → ${escapeF8(f8NumberLabel(entry.composureAfter))}</small>
+    </li>`).join("");
+  return `<details class="f8-journal"${f8View.journalOpen ? " open" : ""} data-f8-journal>
+    <summary>Journal complet (${entries.length})</summary>
+    <ol>${items}</ol>
+  </details>`;
+}
+
 function f8RenderMarkup() {
+  const heading = `<header class="f8-heading"><div><span class="f8-overline">ÉTAPE 3 / CONFRONTER</span><h2 id="f8-heading">Tester un alibi avec une preuve</h2></div>${f8View.status === "ready" ? `<button class="f8-button f8-button--quiet" type="button" data-f8-reset${f8View.busySuspectId ? " disabled" : ""}>Recommencer</button>` : ""}</header>`;
   if (f8View.status === "loading" || f8View.status === "idle") {
-    return `<section class="f8-confrontation" id="f8-step" aria-labelledby="f8-heading"><header class="f8-heading"><div><span class="f8-overline">ÉTAPE 3 / INTERROGER</span><h2 id="f8-heading">Confronter un alibi</h2></div></header><p class="f8-message" role="status">Chargement des suspects et des traces…</p></section>`;
+    return `<section class="f8-confrontation" id="f8-step" aria-labelledby="f8-heading">${heading}<p class="f8-message" role="status">Chargement des suspects et des preuves…</p></section>`;
   }
   if (f8View.status === "error") {
-    return `<section class="f8-confrontation" id="f8-step" aria-labelledby="f8-heading"><header class="f8-heading"><div><span class="f8-overline">ÉTAPE 3 / INTERROGER</span><h2 id="f8-heading">Confronter un alibi</h2></div></header><p class="f8-message f8-message--error" role="alert">${escapeF8(f8View.message)}</p><button class="f8-button" type="button" data-f8-retry>Réessayer</button></section>`;
+    return `<section class="f8-confrontation" id="f8-step" aria-labelledby="f8-heading">${heading}<p class="f8-message f8-message--error" role="alert">${escapeF8(f8View.message)}</p><button class="f8-button" type="button" data-f8-retry>Réessayer</button></section>`;
   }
 
   const slots = f8TimeSlots();
   const selectedTrace = f8View.traces.find((trace) => trace.id === f8View.selectedTraceId);
-  const selectedTraceSuspect = f8View.suspects.find(
-    (suspect) => suspect.id === selectedTrace?.subjectSuspectId,
-  );
-  const slotHeadings = slots.map((slot) =>
-    `<th scope="col">${escapeF8(slot.startTime)}–${escapeF8(slot.endTime)}</th>`,
-  ).join("");
-  const suspectRows = f8View.suspects.map((suspect) => {
-    const stateLabel = f8StateLabels[suspect.state] ?? suspect.state;
-    const exhausted = suspect.versionsExhausted;
-    const gaugeRatio = suspect.composure / suspect.initialComposure;
-    const gaugeLevel = gaugeRatio > 0.66 ? "high" : gaugeRatio > 0.33 ? "medium" : "low";
-    const cells = slots.map((slot) => {
-      const declaration = f8DeclarationForSlot(suspect, slot);
-      const contradicted = Boolean(declaration?.contradicted);
-      const cellClasses = [
-        "f8-alibi-cell",
-        contradicted ? "f8-alibi-cell--contradicted" : "",
-        exhausted ? "f8-alibi-cell--exhausted" : "",
-      ].filter(Boolean).join(" ");
-      const place = declaration ? escapeF8(declaration.placeName) : "—";
-      return `<td><div class="${cellClasses}"${contradicted ? ' aria-label="Déclaration contredite par une preuve"' : ""}><span>${exhausted ? `<s>${place}</s>` : place}</span></div></td>`;
-    }).join("");
-    const versionLabel = exhausted
-      ? `<span class="f8-version-exhausted">Plus aucune version ne tient</span>${suspect.lastVersionId ? `<s class="f8-version-removed">${escapeF8(f8VersionLabel(suspect.lastVersionId))}</s>` : ""}`
-      : escapeF8(f8VersionLabel(suspect.activeVersionId));
-    const selected = f8View.selectedSuspectId === suspect.id;
-    const confrontationDisabled = Boolean(f8View.busySuspectId)
-      || !selectedTrace
-      || !selected;
-    const targetName = selectedTraceSuspect?.name ?? selectedTrace?.subjectSuspectId;
-    const confrontationHint = !selectedTrace
-      ? "Choisis une preuve dans la liste."
-      : selectedTrace.subjectSuspectId === suspect.id
-        ? "La date et le lieu seront comparés à sa version."
-        : `Cette preuve concerne ${escapeF8(targetName)} : ici, elle sera hors sujet.`;
-    return `<tr class="${selected ? "f8-suspect-row--selected" : ""}">
-      <th class="f8-suspect-cell" scope="row"><strong>${escapeF8(suspect.name)}</strong><span class="f8-state f8-state--${escapeF8(suspect.state.toLowerCase())}">${escapeF8(stateLabel)}</span><div class="f8-gauge f8-gauge--${gaugeLevel}"><span class="f8-gauge-label">Sang-froid</span><progress max="${escapeF8(suspect.initialComposure)}" value="${escapeF8(suspect.composure)}" aria-label="Sang-froid de ${escapeF8(suspect.name)}"></progress><span>${escapeF8(suspect.composure)} / ${escapeF8(suspect.initialComposure)}</span></div></th>
-      <td class="f8-version-cell">${versionLabel}</td>
-      ${cells}
-      <td class="f8-action-cell" data-f8-drop-suspect="${escapeF8(suspect.id)}">
-        <div class="f8-action-controls">
-          <button class="f8-button f8-button--select${selected ? " f8-button--select-active" : ""}" type="button" data-f8-select-suspect="${escapeF8(suspect.id)}" aria-pressed="${selected}"${f8View.busySuspectId ? " disabled" : ""}>${selected ? "Suspect choisi" : `Choisir ${escapeF8(suspect.name)}`}</button>
-          <button class="f8-button" type="button" data-f8-confront-suspect="${escapeF8(suspect.id)}"${confrontationDisabled ? " disabled" : ""}>Présenter la preuve</button>
-        </div>
-        <small>${confrontationHint}</small>
-      </td>
-    </tr>
-    `;
-  }).join("");
-  const responseCards = f8View.suspects.map((suspect) => {
-    const journalEntries = suspect.journal ?? [];
-    const latestReply = f8View.replyBySuspect[suspect.id] ?? journalEntries[0];
-    const secret = suspect.revealedSecret;
-    if (!latestReply && !secret && !suspect.nextParticipantName && journalEntries.length === 0) return "";
-    const assessmentLabel = latestReply
-      ? f8AssessmentLabels[latestReply.assessment] ?? latestReply.assessment
-      : "";
-    const assessmentClass = latestReply?.assessment?.toLowerCase() ?? "";
-    const journal = journalEntries.length > 0
-      ? `<section class="f8-journal" aria-label="Journal de confrontation de ${escapeF8(suspect.name)}"><h4>Journal de confrontation</h4><ol>${journalEntries.map((entry) => `<li class="f8-journal-entry"><div><strong>${escapeF8(entry.traceSource)}</strong><span>${escapeF8(f8TraceTypeLabels[entry.traceType] ?? entry.traceType)} · ${escapeF8(f8TimeLabel(entry.traceTimestamp))}</span></div><small>${escapeF8(entry.suspectName)} · ${escapeF8(f8AssessmentLabels[entry.assessment] ?? entry.assessment)} · ${escapeF8(f8StateLabels[entry.state] ?? entry.state)}</small><p>${escapeF8(entry.reply)}</p><small>Sang-froid : ${escapeF8(f8NumberLabel(entry.composureBefore))} → ${escapeF8(f8NumberLabel(entry.composureAfter))} (${escapeF8(f8SignedNumberLabel(entry.composureChange))})</small></li>`).join("")}</ol></section>`
-      : "";
-    return `<article class="f8-response-card">
-      ${assessmentLabel ? `<span class="f8-assessment f8-assessment--${escapeF8(assessmentClass)}">${escapeF8(assessmentLabel)}</span>` : ""}
-      ${latestReply ? `<p class="f8-reply" role="status"><strong>${escapeF8(suspect.name)} :</strong> ${escapeF8(latestReply.reply)} <span class="f8-state-label">${escapeF8(f8StateLabels[latestReply.state] ?? latestReply.state)}</span></p>` : ""}
-      ${secret ? `<div class="f8-secret"><span class="f8-overline">SECRET RÉVÉLÉ · ${escapeF8(f8SecretTypeLabels[secret.type] ?? secret.type)}</span><h3>${escapeF8(secret.title)}</h3>${secret.provisional ? `<p class="f8-provisional-note">Fixture provisoire · narration à valider jeudi avec Nourane.</p>` : ""}${secret.participants?.length ? `<p class="f8-secret-participants">Participants : <strong>${escapeF8(secret.participants.join(" → "))}</strong></p>` : ""}${secret.description ? `<p>${escapeF8(secret.description)}</p>` : ""}${suspect.nextParticipantName ? `<p class="f8-next-link">Maillon suivant : <strong>${escapeF8(suspect.nextParticipantName)}</strong></p>` : ""}</div>` : ""}
-      ${journal}
-    </article>`;
-  }).join("");
+  const columnCount = slots.length + 2;
 
-  const traceCards = f8View.traces.map((trace) => {
+  const tokens = f8View.traces.map((trace) => {
     const selected = trace.id === f8View.selectedTraceId;
-    const subjectName = f8View.suspects.find((suspect) => suspect.id === trace.subjectSuspectId)?.name
-      ?? trace.subjectSuspectId;
-    return `<button class="f8-trace${selected ? " f8-trace--selected" : ""}" type="button" draggable="true" data-f8-select-trace="${escapeF8(trace.id)}" aria-pressed="${selected}" aria-label="Sélectionner ${escapeF8(f8TraceTypeLabels[trace.type] ?? trace.type)} à ${escapeF8(f8TimeLabel(trace.timestamp))}">
-      <span class="f8-trace-meta">${escapeF8(f8TraceTypeLabels[trace.type] ?? trace.type)} · ${escapeF8(f8TimeLabel(trace.timestamp))}</span>
-      <strong>${escapeF8(trace.source)}</strong>
-      <span>${escapeF8(trace.linkedFact)}</span>
-      <small>${escapeF8(trace.locationName ?? "Lieu inconnu")}</small>
-      <small>Concerne ${escapeF8(subjectName)}</small>
+    const word = f8TraceWords[trace.type] ?? trace.type;
+    const time = f8TimeLabel(trace.timestamp);
+    const room = trace.locationName ? f8RoomWord(trace.locationName) : "Lieu inconnu";
+    const subject = f8View.suspects.find((suspect) => suspect.id === trace.subjectSuspectId)?.name ?? trace.subjectSuspectId;
+    const tipId = `f8-tip-${escapeF8(trace.id)}`;
+    return `<button class="f8-token f8-token--${escapeF8(String(trace.type).toLowerCase())}${selected ? " f8-token--selected" : ""}" type="button" draggable="true" data-f8-select-trace="${escapeF8(trace.id)}" aria-pressed="${selected}" aria-describedby="${tipId}">
+      ${f8Icon(trace.type)}<span>${escapeF8(word)} · ${escapeF8(time)} · ${escapeF8(room)}</span>
+      <span class="f8-token-tip" id="${tipId}" role="tooltip"><strong>${escapeF8(trace.source)}</strong>${escapeF8(trace.linkedFact)}<small>Concerne ${escapeF8(f8FirstName(subject))}</small></span>
     </button>`;
   }).join("");
 
+  const slotHeadings = slots.map((slot) =>
+    `<th scope="col">${escapeF8(slot.startTime)}–${escapeF8(slot.endTime)}</th>`,
+  ).join("");
+
+  const rows = f8View.suspects.map((suspect) => {
+    const selected = f8View.selectedSuspectId === suspect.id;
+    const busy = Boolean(f8View.busySuspectId);
+    const canPresent = !busy && selectedTrace && selected;
+    const offTopic = selectedTrace && selected && selectedTrace.subjectSuspectId !== suspect.id;
+    const stateKey = String(suspect.state).toLowerCase();
+    return `<tr class="f8-row${selected ? " f8-row--selected" : ""}" data-f8-drop-suspect="${escapeF8(suspect.id)}">
+      <th scope="row" class="f8-suspect">
+        <span class="f8-avatar f8-avatar--${escapeF8(stateKey)}" aria-hidden="true">${escapeF8(f8Initials(suspect.name))}</span>
+        <span class="f8-suspect-text">
+          <strong>${escapeF8(f8FirstName(suspect.name))}</strong>
+          ${f8ComposureDots(suspect)}
+          <span class="f8-state-word f8-state-word--${escapeF8(stateKey)}">${escapeF8(f8StateWords[suspect.state] ?? suspect.state)}</span>
+        </span>
+      </th>
+      ${slots.map((slot) => f8AlibiCell(suspect, slot)).join("")}
+      <td class="f8-actions">
+        <button class="f8-button${selected ? " f8-button--active" : ""}" type="button" data-f8-select-suspect="${escapeF8(suspect.id)}" aria-pressed="${selected}" aria-label="Choisir ${escapeF8(suspect.name)}"${busy ? " disabled" : ""}>Choisir</button>
+        <button class="f8-button f8-button--primary" type="button" data-f8-confront-suspect="${escapeF8(suspect.id)}" aria-label="Présenter la preuve à ${escapeF8(suspect.name)}"${canPresent ? "" : " disabled"}>Présenter</button>
+        ${offTopic ? `<small class="f8-offtopic-hint">Hors sujet ici</small>` : ""}
+      </td>
+    </tr>${f8ReactionRow(suspect, columnCount)}`;
+  }).join("");
+
+  const secrets = f8View.suspects.map(f8SecretCard).join("");
+
   return `<section class="f8-confrontation" id="f8-step" aria-labelledby="f8-heading">
-    <header class="f8-heading"><div><span class="f8-overline">ÉTAPE 3 / CONFRONTER</span><h2 id="f8-heading">Tester un alibi avec une preuve</h2><p>L'aveu d'Éloïse porte sur un secret secondaire partagé avec Gabriel; il ne désigne pas le meurtrier de Victor Delatour.</p></div><button class="f8-button f8-button--quiet" type="button" data-f8-reset${f8View.busySuspectId ? " disabled" : ""}>Recommencer F8</button></header>
-    ${f8View.message ? `<p class="f8-message" role="status">${escapeF8(f8View.message)}</p>` : ""}
-    <div class="f8-how-to">
-      <p><strong>À faire :</strong> choisis une preuve, clique sur « Choisir » pour le suspect, puis sur « Présenter la preuve ». Tu peux aussi glisser une preuve sur n'importe quelle ligne. Au clavier, sélectionne la preuve et le suspect avec Entrée, puis active « Présenter la preuve ». Les questions de l'étape Verdict peuvent aussi lancer directement le test de la preuve liée.</p>
-      <p class="f8-how-to-note">Une preuve destinée à un autre suspect est classée hors sujet : elle ne contredit pas sa version. Le tableau montre les lieux déclarés; il ne choisit pas l'heure de la preuve.</p>
-    </div>
-    <div class="f8-evidence-area"><div class="f8-evidence-heading"><div><h3>1 · Choisis une preuve</h3><p>${selectedTrace ? `Sélection : ${escapeF8(selectedTrace.source)} · ${escapeF8(f8TimeLabel(selectedTrace.timestamp))} · concerne ${escapeF8(selectedTraceSuspect?.name ?? selectedTrace.subjectSuspectId)}.` : "Commence par le badge d'accès de 21:12; il contredit le premier alibi d'Éloïse."}</p></div></div><div class="f8-traces">${traceCards}</div></div>
-    <div class="f8-evidence-heading f8-board-heading"><div><h3>2 · Choisis un suspect et présente la preuve</h3><p>Choisis sa ligne, puis clique sur « Présenter la preuve ». Tu peux aussi tester une preuve hors sujet.</p></div></div>
-    <div class="f8-grid-scroll"><table class="f8-grid"><thead><tr><th scope="col">Suspect · sang-froid</th><th scope="col">Version défendue</th>${slotHeadings}<th scope="col">Action</th></tr></thead><tbody>${suspectRows}</tbody></table></div>
-    ${responseCards ? `<div class="f8-response-area" tabindex="-1" aria-live="polite"><h3>3 · Lis la réaction</h3><div class="f8-response-list">${responseCards}</div></div>` : ""}
-    <div class="f8-live-message" aria-live="polite">${f8View.message ? escapeF8(f8View.message) : ""}</div>
+    ${heading}
+    <p class="f8-hint">Choisis une preuve, puis <strong>Présenter</strong> sur la ligne du suspect (ou glisse-la sur sa ligne). Survole une preuve pour son détail.</p>
+    <div class="f8-tokens" role="group" aria-label="Preuves">${tokens}</div>
+    <div class="f8-grid-scroll"><table class="f8-grid"><thead><tr><th scope="col">Suspect</th>${slotHeadings}<th scope="col"><span class="f8-visually-hidden">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${secrets ? `<div class="f8-secrets" aria-label="Secrets révélés">${secrets}</div>` : ""}
+    ${f8JournalMarkup()}
+    <p class="f8-message" role="status" aria-live="polite">${f8View.message ? escapeF8(f8View.message) : ""}</p>
   </section>`;
 }
 
@@ -271,17 +387,29 @@ async function f8Confront(root, suspectId, traceId, restoreFocus = false) {
   f8View.message = "La preuve est présentée au suspect…";
   f8ReplaceSection(root);
 
+  const before = f8View.suspects.find((suspect) => suspect.id === suspectId);
+  let flipPlayed = false;
+
   try {
     const result = await api.confrontF8(suspectId, traceId);
     const suspects = await api.getF8Suspects();
     if (!Array.isArray(suspects)) {
       throw new Error("La réponse API des suspects est invalide.");
     }
+    const after = suspects.find((suspect) => suspect.id === suspectId);
     f8View.suspects = suspects;
-    f8View.replyBySuspect = {
-      ...f8View.replyBySuspect,
-      [suspectId]: result,
+    f8View.lastReaction = {
+      suspectId,
+      reply: result.reply,
+      assessment: result.assessment,
+      composureChange: Number(after?.composure ?? result.composure) - Number(before?.composure ?? 0),
+      playerScoreChange: result.playerScoreChange ?? 0,
     };
+    // La case démentie se retourne vers la nouvelle pièce quand une version de repli prend le relais.
+    if (before && after && !after.versionsExhausted && after.activeVersionId !== before.activeVersionId) {
+      f8View.flip = { suspectId, previousVersion: f8VisibleVersion(before) };
+      flipPlayed = true;
+    }
     f8View.selectedTraceId = null;
     f8View.selectedSuspectId = null;
     f8View.message = "";
@@ -292,6 +420,8 @@ async function f8Confront(root, suspectId, traceId, restoreFocus = false) {
   } finally {
     f8View.busySuspectId = null;
     f8ReplaceSection(root);
+    // L'animation ne se joue qu'une fois : les rendus suivants affichent directement la nouvelle pièce.
+    if (flipPlayed) f8View.flip = null;
     if (restoreFocus) {
       const traceButtons = [...root.querySelectorAll("[data-f8-select-trace]")];
       (traceButtons.find((button) => button.dataset.f8SelectTrace === f8View.selectedTraceId)
@@ -312,7 +442,8 @@ async function f8Reset(root) {
       throw new Error("La réponse API des suspects est invalide.");
     }
     f8View.suspects = suspects;
-    f8View.replyBySuspect = {};
+    f8View.lastReaction = null;
+    f8View.flip = null;
     f8View.selectedTraceId = null;
     f8View.selectedSuspectId = null;
     f8View.message = "Les trois confrontations ont été réinitialisées.";
@@ -1096,6 +1227,13 @@ export function bindF4BoardInteractions(root, handlers) {
       );
     }
   });
+
+  // <details> est recréé à chaque rendu : on mémorise son état ouvert/fermé.
+  root.addEventListener("toggle", (event) => {
+    if (event.target.matches?.("[data-f8-journal]")) {
+      f8View.journalOpen = event.target.open;
+    }
+  }, true);
 
   root.addEventListener("dragstart", (event) => {
     const trace = event.target.closest("[data-f8-select-trace]");

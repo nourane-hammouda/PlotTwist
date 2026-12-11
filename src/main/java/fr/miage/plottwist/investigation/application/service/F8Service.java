@@ -252,7 +252,8 @@ public class F8Service implements F8UseCases {
                         confrontation.secret().provisional(),
                         confrontation.secret().participants().stream()
                                 .map(participantId -> suspectNames.getOrDefault(participantId, participantId))
-                                .toList()))
+                                .toList(),
+                        confrontation.secret().innocenteDuMeurtre()))
                 .orElse(null);
     }
 

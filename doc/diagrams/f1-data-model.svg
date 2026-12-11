@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="570" viewBox="0 0 1500 570" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="600" viewBox="0 0 1500 600" role="img" aria-labelledby="title description">
   <title id="title">Schéma relationnel F1</title>
   <desc id="description">Trois tables : suspect_profile, subjective_event et subjective_event_participant. Les récits référencent un déclarant et la table de jointure relie les événements à leurs participants.</desc>
   <defs>
@@ -34,7 +34,7 @@
   </g>
 
   <g>
-    <rect x="555" y="115" width="440" height="365" rx="12" class="table"/>
+    <rect x="555" y="115" width="440" height="420" rx="12" class="table"/>
     <text x="580" y="155" class="head">subjective_event</text>
     <line x1="555" y1="170" x2="995" y2="170" class="divider"/>
     <text x="580" y="205" class="key">PK</text><text x="630" y="205" class="field">id UUID</text>
@@ -44,7 +44,8 @@
     <text x="630" y="357" class="field">occurred_at TIMESTAMPTZ</text>
     <text x="630" y="395" class="field">subject_type VARCHAR(32)</text>
     <text x="580" y="433" class="key">FK</text><text x="630" y="433" class="field">declared_by UUID</text>
-    <text x="580" y="465" class="note">Le déclarant est un profil existant</text>
+    <text x="630" y="471" class="field">place_id VARCHAR(100) NULL</text>
+    <text x="630" y="509" class="field">ends_at TIMESTAMPTZ NULL</text>
   </g>
 
   <g>
@@ -65,5 +66,5 @@
   <path d="M415 390 C700 535 960 535 1135 365" class="edge"/>
   <text x="645" y="530" class="label">1 profil → 0..n participations</text>
 
-  <text x="45" y="545" class="note">Les clés étrangères garantissent l’existence des références ; la cohérence de graine est vérifiée par le service applicatif.</text>
+  <text x="45" y="575" class="note">Les clés étrangères garantissent l’existence des références ; la cohérence de graine est vérifiée par le service applicatif.</text>
 </svg>

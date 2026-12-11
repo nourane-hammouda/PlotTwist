@@ -95,7 +95,7 @@ Le port **`SecretSource`** fournit les secrets associés à un suspect et à une
 
 ## 5. Automate à états finis
 
-L'état initial est `ASSURÉ`. Les états terminaux sont `AVEU_COMPLET` et `FERMÉ`. Un suspect innocent du secret qu'on tente de lui faire avouer ne rejoint jamais un état d'aveu : il s'indigne et le joueur perd **1 point** pour chaque contradiction présentée contre lui.
+L'état initial est `ASSURÉ`. Les états terminaux sont `AVEU_COMPLET` et `FERMÉ`. Seul un secret de type `MEURTRE` est bloqué pour un suspect innocent du meurtre : il ne rejoint jamais un état d'aveu, s'indigne et le joueur perd **1 point** pour chaque contradiction présentée contre lui. Un suspect innocent du meurtre peut en revanche avouer un secret `VOL` ou `CHANTAGE` auquel il participe, comme dans la fixture #AF42.
 
 | État courant | Condition | État suivant et réaction |
 |---|---|---|
@@ -104,10 +104,10 @@ L'état initial est `ASSURÉ`. Les états terminaux sont `AVEU_COMPLET` et `FERM
 | Tout état non terminal | Nombre de preuves hors sujet atteint le seuil du profil | `FERMÉ`; la fermeture prime sur tout autre changement d'état produit par cette preuve |
 | `AVEU_PARTIEL` | Une preuve forte supplémentaire contredit toutes les versions et le suspect est coupable du secret actif | `AVEU_COMPLET`; révéler la description complète |
 | Tout état non terminal | La dernière version compatible est éliminée alors que le sang-froid reste au-dessus du seuil partiel | Rester dans l'état courant et répondre « Je n'ai plus rien à dire »; attendre une preuve forte |
-| Tout état non terminal | Le suspect est innocent du secret confronté et reçoit une preuve contradictoire | Rester hors des états d'aveu, s'indigner et retirer 1 point au joueur |
+| Tout état non terminal | Le secret confronté est de type `MEURTRE`, le suspect en est innocent et reçoit une preuve contradictoire | Rester hors des états d'aveu, s'indigner et retirer 1 point au joueur |
 | `AVEU_COMPLET` ou `FERMÉ` | Toute preuve ultérieure | Aucun changement; la confrontation est terminée |
 
-Une **preuve forte** est une trace qui contredit une déclaration située dans son créneau et élimine la dernière version encore compatible. Si les versions sont déjà épuisées, une nouvelle trace est forte lorsqu'elle tombe dans au moins un créneau des versions de la fixture et contredit toutes les déclarations de ces versions à cette heure. Elle permet de poursuivre l'aveu; elle ne rend pas à elle seule un suspect innocent coupable.
+Une **preuve forte** est une trace qui contredit une déclaration située dans son créneau et élimine la dernière version encore compatible. Si les versions sont déjà épuisées, une nouvelle trace est forte lorsqu'elle tombe dans au moins un créneau des versions de la fixture et contredit toutes les déclarations de ces versions à cette heure. Elle permet de poursuivre l'aveu; elle ne rend pas à elle seule un suspect innocent du meurtre coupable.
 
 ## 6. Exemples de confrontation sur #AF42
 
@@ -203,7 +203,7 @@ Soit `V` le nombre de versions testées, version principale comprise, `P` le nom
 - Une trace F8 concerne le suspect indiqué dans la fixture. La présenter à une autre personne la classe hors sujet; elle ne contredit aucune déclaration de cette personne.
 - Une preuve après `FERMÉ` ou `AVEU_COMPLET` n'a aucun effet.
 - Deux preuves hors sujet successives incrémentent le seuil de fermeture chacune; le même type divise par deux leur effet de sang-froid, pas le compteur.
-- Un suspect innocent du meurtre peut révéler un secret secondaire auquel il participe, mais ne peut pas avouer le meurtre. Une contradiction qui lui attribue le meurtre provoque son indignation et pénalise le joueur.
+- Un suspect innocent du meurtre peut révéler un secret secondaire auquel il participe, mais ne peut pas avouer le meurtre : seul un secret `MEURTRE` est bloqué par l'innocence. Une contradiction sur un secret `MEURTRE` provoque son indignation et pénalise le joueur; sur un secret `VOL` ou `CHANTAGE`, la confrontation suit l'automate normal.
 - Une version principale ou un repli qui traverse minuit utilise une fin datée du lendemain. La borne de fin reste exclue.
 
 ## 10. Critères d'acceptation
@@ -214,7 +214,7 @@ Soit `V` le nombre de versions testées, version principale comprise, `P` le nom
 4. **Si** une preuve est compatible avec la version active, **alors** le suspect gagne 1 point, ou 0,5 si le type est identique à celui de la preuve précédente contre lui.
 5. **Si** une contradiction élimine la version active, **alors** le moteur sélectionne le premier repli compatible avec toutes les preuves antérieures et courantes, sans tenir compte de l'ordre d'arrivée pour changer la priorité de fixture.
 6. **Si** les versions sont épuisées alors que le sang-froid dépasse le seuil partiel, **alors** le suspect répond qu'il n'a plus rien à dire jusqu'à une preuve forte.
-7. **Si** le suspect est innocent du meurtre et qu'une preuve le contredit sur le meurtre, **alors** il n'avoue pas, s'indigne et le score du joueur baisse d'un point.
+7. **Si** le suspect est innocent du meurtre, que le secret confronté est de type `MEURTRE` et qu'une preuve le contredit, **alors** il n'avoue pas, s'indigne et le score du joueur baisse d'un point.
 8. **Si** la même séquence de traces est rejouée avec les mêmes profils, déclarations, replis et secrets, **alors** les états, versions actives, révélations et scores obtenus sont identiques.
 
 ## 11. Périmètre de la v0.2

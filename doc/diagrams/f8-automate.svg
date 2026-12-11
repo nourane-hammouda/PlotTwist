@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="860" viewBox="0 0 1500 860" role="img" aria-labelledby="title description">
+  <title id="title">F8 — automate à cinq états</title>
+  <desc id="description">États ASSURÉ, SUR_LA_DÉFENSIVE, AVEU_PARTIEL, AVEU_COMPLET et FERMÉ avec leurs transitions : contradiction, seuil partiel, preuve forte, fermeture par preuves hors sujet.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#68589c"/></marker>
+    <marker id="arrowr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5483a"/></marker>
+    <style>
+      text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;fill:#252a3b}
+      .title{font-size:28px;font-weight:700}
+      .lane{fill:#fffdf8;stroke:#e3dccf;stroke-width:2}
+      .lane-title{font-size:17px;font-weight:700;letter-spacing:1px;fill:#68589c}
+      .box{fill:#fff;stroke:#68589c;stroke-width:2}
+      .domain{fill:#f4f1ff;stroke:#68589c;stroke-width:2}
+      .infra{fill:#f4f8fa;stroke:#6684a8;stroke-width:2}
+      .head{font-size:18px;font-weight:700}
+      .stereo{font-size:12px;font-weight:700;fill:#68589c}
+      .field{font-size:13px}
+      .small{font-size:11px;fill:#555b70}
+      .divider{stroke:#ddd6ca;stroke-width:1.5}
+      .edge{fill:none;stroke:#68589c;stroke-width:2;marker-end:url(#arrow)}
+      .impl{fill:none;stroke:#68589c;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#triangle)}
+      .label{font-size:11px;fill:#555b70}
+      .state{font-size:19px;font-weight:700}
+      .s{fill:#f4f1ff;stroke:#68589c;stroke-width:2.5}
+      .t{fill:#eaf6f0;stroke:#239d70;stroke-width:2.5}
+      .t2{fill:none;stroke:#239d70;stroke-width:1.5}
+      .c{fill:#fbeceb;stroke:#b5483a;stroke-width:2.5}
+      .c2{fill:none;stroke:#b5483a;stroke-width:1.5}
+      .tr{fill:none;stroke:#68589c;stroke-width:2.2;marker-end:url(#arrow)}
+      .trr{fill:none;stroke:#b5483a;stroke-width:2.2;stroke-dasharray:8 5;marker-end:url(#arrowr)}
+      .note{font-size:13px;fill:#252a3b}
+    </style>
+  </defs>
+  <rect width="1500" height="860" fill="#f7f3eb"/>
+  <text x="30" y="42" class="title">F8 · Automate de confrontation — cinq états</text>
+  <text x="30" y="68" class="small">Un automate par suspect, déterministe. États terminaux : AVEU_COMPLET et FERMÉ.</text>
+
+  <circle cx="60" cy="250" r="9" fill="#252a3b"/>
+  <path d="M69 250 L150 250" class="tr"/>
+  <rect x="155" y="205" width="200" height="90" rx="26" class="s"/>
+  <text x="255.0" y="248.0" text-anchor="middle" class="state">ASSURÉ</text>
+  <text x="255.0" y="270.0" text-anchor="middle" class="small">état initial</text>
+  <rect x="560" y="205" width="260" height="90" rx="26" class="s"/>
+  <text x="690.0" y="248.0" text-anchor="middle" class="state">SUR_LA_DÉFENSIVE</text>
+  <text x="690.0" y="270.0" text-anchor="middle" class="small">sang-froid entamé</text>
+  <rect x="1020" y="205" width="220" height="90" rx="26" class="s"/>
+  <text x="1130.0" y="248.0" text-anchor="middle" class="state">AVEU_PARTIEL</text>
+  <text x="1130.0" y="270.0" text-anchor="middle" class="small">titre du secret révélé</text>
+  <rect x="1020" y="470" width="220" height="90" rx="26" class="t"/>
+  <rect x="1027" y="477" width="206" height="76" rx="20" class="t2"/>
+  <text x="1130.0" y="513.0" text-anchor="middle" class="state">AVEU_COMPLET</text>
+  <text x="1130.0" y="535.0" text-anchor="middle" class="small">description complète</text>
+  <rect x="560" y="680" width="220" height="90" rx="26" class="c"/>
+  <rect x="567" y="687" width="206" height="76" rx="20" class="c2"/>
+  <text x="670.0" y="723.0" text-anchor="middle" class="state">FERMÉ</text>
+  <text x="670.0" y="745.0" text-anchor="middle" class="small">piste fermée</text>
+  <path d="M355 250 L555 250" class="tr"/>
+  <path d="M820 250 L1015 250" class="tr"/>
+  <path d="M1130 295 L1130 465" class="tr"/>
+  <path d="M255 295 C255 560 255 700 555 725" class="trr"/>
+  <path d="M690 295 L690 675" class="trr"/>
+  <path d="M1020 270 C900 380 800 560 785 690" class="trr"/>
+  <path d="M640 205 C600 120 780 120 740 205" class="tr"/>
+  <text x="455" y="228" text-anchor="middle" class="label">contradiction, ou hors-sujet avec stress</text>
+  <text x="455" y="272" text-anchor="middle" class="label">(effet du profil &lt; 0)</text>
+  <text x="918" y="228" text-anchor="middle" class="label">contradiction</text>
+  <text x="918" y="272" text-anchor="middle" class="label">sang-froid ≤ seuil partiel</text>
+  <text x="918" y="292" text-anchor="middle" class="label">secret non bloqué par l’innocence</text>
+  <text x="1140" y="375" text-anchor="start" class="label">contradiction = preuve forte</text>
+  <text x="1140" y="395" text-anchor="start" class="label">(dernière version éliminée)</text>
+  <text x="690" y="108" text-anchor="middle" class="label">« Je n’ai plus rien à dire »</text>
+  <text x="690" y="126" text-anchor="middle" class="label">versions épuisées, sang-froid &gt; seuil partiel</text>
+  <text x="300" y="520" text-anchor="start" class="label">preuves hors sujet ≥ seuil de fermeture</text>
+  <text x="300" y="540" text-anchor="start" class="label">(priorité sur toute autre transition)</text>
+  <text x="700" y="520" text-anchor="start" class="label">depuis tout état non terminal</text>
+  <rect x="30" y="590" width="470" height="230" rx="14" fill="#fffdf8" stroke="#e3dccf" stroke-width="2"/>
+  <text x="48" y="620" class="head" style="font-size:16px">Règles transversales (code)</text>
+  <text x="48" y="648" class="note">• Preuve déjà posée contre ce suspect : refusée, aucun effet.</text>
+  <text x="48" y="672" class="note">• Preuve dans un état terminal : aucun changement (TERMINAL).</text>
+  <text x="48" y="696" class="note">• Secret MEURTRE et suspect innocent : jamais d’aveu,</text>
+  <text x="62" y="716" class="note">indignation et −1 point pour le joueur.</text>
+  <text x="48" y="740" class="note">• Secret VOL ou CHANTAGE : l’innocent du meurtre peut avouer.</text>
+  <text x="48" y="764" class="note">• Une première contradiction peut mener directement à</text>
+  <text x="62" y="784" class="note">AVEU_PARTIEL si le sang-froid est déjà ≤ seuil partiel.</text>
+  <text x="48" y="808" class="note">• Aveu complet : exige d’être déjà en AVEU_PARTIEL.</text>
+</svg>

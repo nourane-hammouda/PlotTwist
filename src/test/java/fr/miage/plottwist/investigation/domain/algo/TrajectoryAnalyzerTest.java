@@ -1,8 +1,10 @@
 package fr.miage.plottwist.investigation.domain.algo;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import fr.miage.plottwist.investigation.domain.exception.PlaceNotFoundException;
 import fr.miage.plottwist.investigation.domain.model.LocationClaim;
 import fr.miage.plottwist.investigation.domain.model.Place;
 import fr.miage.plottwist.investigation.domain.model.PlaceId;
@@ -72,6 +74,22 @@ class TrajectoryAnalyzerTest {
     }
 
     @Test
+    void analyze_detectsNestedOverlapThatIsNotAdjacentInStartOrder() {
+        var result = analyzer.analyze(List.of(
+                claim("d1", "suspect", "scene", "20:00", "20:30"),
+                claim("d2", "suspect", "scene", "20:05", "20:10"),
+                claim("d3", "suspect", "office", "20:20", "20:25")), graph);
+
+        assertThat(result)
+                .anySatisfy(assessment -> {
+                    assertThat(assessment.from().declarationId()).isEqualTo("d1");
+                    assertThat(assessment.to().declarationId()).isEqualTo("d3");
+                    assertThat(assessment.availableSeconds()).isEqualTo(-600.0);
+                    assertThat(assessment.feasible()).isFalse();
+                });
+    }
+
+    @Test
     void analyze_acceptsTwoClaimsInTheSameRoomWithoutTravelTime() {
         var result = analyzer.analyze(List.of(
                 claim("d1", "suspect", "scene", "20:00", "20:01"),
@@ -104,10 +122,18 @@ class TrajectoryAnalyzerTest {
 
     @Test
     void analyze_rejectsUnknownPlacesInsteadOfInventingARoute() {
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(PlaceNotFoundException.class)
                 .isThrownBy(() -> analyzer.analyze(List.of(
                         claim("d1", "suspect", "scene", "20:00", "20:01"),
-                        claim("d2", "suspect", "unknown", "20:02", "20:03")), graph));
+                        claim("d2", "suspect", "unknown", "20:02", "20:03")), graph))
+                .withMessageContaining("unknown");
+    }
+
+    @Test
+    void analyze_rejectsAnUnknownPlaceEvenForASingleClaim() {
+        assertThatExceptionOfType(PlaceNotFoundException.class)
+                .isThrownBy(() -> analyzer.analyze(List.of(
+                        claim("d1", "suspect", "unknown", "20:00", "20:01")), graph));
     }
 
     private LocationClaim claim(

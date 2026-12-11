@@ -214,19 +214,21 @@ function renderTrajectoryPanel(trajectoryState, state, topology, f4Board) {
     ...data.suspects,
     ...apiSuspects.filter((suspect) => !suspectsById.has(suspect.id)),
   ];
-  const suspectId = suspects.some((suspect) => suspect.id === state.selectedF6Suspect)
+  const selectableSuspects = journeys.length > 0
+    ? suspects.filter((suspect) => journeyCounts.has(suspect.id))
+    : suspects;
+  const preferredJourney = journeys.find((journey) =>
+    journey.fromPlaceId !== journey.toPlaceId
+      && journey.availableSeconds >= 0
+      && journey.minimumTravelSeconds > 0);
+  const suspectId = selectableSuspects.some((suspect) => suspect.id === state.selectedF6Suspect)
     ? state.selectedF6Suspect
-    : (suspects.find((suspect) => journeyCounts.has(suspect.id)) ?? suspects[0]).id;
+    : (selectableSuspects.find((suspect) => suspect.id === preferredJourney?.suspectId)
+      ?? selectableSuspects[0]).id;
   const suspectJourneys = journeys.filter((journey) => journey.suspectId === suspectId);
   const suspect = suspects.find((item) => item.id === suspectId);
-  const suspectIndex = Math.max(0, suspects.indexOf(suspect));
-  const cast = renderSuspectRoster(suspects, suspectId, journeyCounts);
-  const characterSheet = `<div class="f6-character-sheet">
-    ${renderSuspectToken(suspect, suspectIndex, true)}
-    <div><span class="section-overline">SUSPECT À LA LOUPE</span><h4>${escapeHtml(suspect.name)}</h4></div>
-    <span class="f6-role-tag">${escapeHtml(suspect.role ?? "Suspect")}</span>
-  </div>`;
-  const instruction = `<div class="f6-mission"><span>TON DÉFI</span><strong>Ce suspect pouvait-il rejoindre le 2e lieu à temps ?</strong><small>Observe les horaires et la distance sur le plan (marche à 1,4 m/s), puis choisis ta réponse.</small></div>`;
+  const cast = renderSuspectRoster(selectableSuspects, suspectId, journeyCounts);
+  const instruction = `<div class="f6-mission"><strong>F6 vérifie si le suspect avait le temps de rejoindre le lieu suivant.</strong><small>F4 fournit les horaires, F2 les distances. À toi de comparer les deux.</small></div>`;
   const demoNotice = trajectoryState.isDemo ? '<p class="f6-demo-note" role="status">Aperçu démo : l’API est indisponible, ces résultats sont calculés depuis les données fictives de l’enquête.</p>' : "";
 
   if (suspectJourneys.length === 0) {
@@ -238,7 +240,7 @@ function renderTrajectoryPanel(trajectoryState, state, topology, f4Board) {
       journey: null,
       html: `<section class="f6-panel" aria-labelledby="f6-title">
         <div class="f6-panel-heading"><div><span class="section-overline">ENQUÊTE SPATIO-TEMPORELLE · F6</span><h3 id="f6-title">Les alibis tiennent-ils la route ?</h3></div><span class="f6-speed">Marche · 1,4 m/s</span></div>
-        ${demoNotice}${instruction}${cast}${characterSheet}
+        ${demoNotice}${instruction}<div class="f6-step-label">1 · Choisir un suspect</div>${cast}
         <div class="f6-no-journey" role="status"><span aria-hidden="true">◷</span><div><strong>Une seule déclaration enregistrée</strong><p>Il faut au moins deux présences pour vérifier si ${escapeHtml(suspect.name)} pouvait rejoindre un lieu suivant.</p>${claimSummary}</div></div>
       </section>`,
     };
@@ -267,7 +269,7 @@ function renderTrajectoryPanel(trajectoryState, state, topology, f4Board) {
     ? "Aucun chemin ne relie ces deux pièces sur le plan."
     : selectedJourney.fromPlaceId === selectedJourney.toPlaceId
       ? "Les deux déclarations concernent la même pièce."
-      : `Plus court chemin : ${routeNames.join(" → ")} (${formatMetres(selectedJourney.distanceMetres)} à 1,4 m/s).`;
+      : `Itinéraire : ${routeNames.join(" → ")}.`;
   const availability = selectedJourney.availableSeconds < 0
     ? claimsOverlap
       ? `La 2e déclaration commence ${formatSeconds(Math.abs(availableSeconds))} avant la fin de la 1re.`
@@ -320,8 +322,11 @@ function renderTrajectoryPanel(trajectoryState, state, topology, f4Board) {
     journey: selectedJourney,
     html: `<section class="f6-panel" aria-labelledby="f6-title">
       <div class="f6-panel-heading"><div><span class="section-overline">ENQUÊTE SPATIO-TEMPORELLE · F6</span><h3 id="f6-title">Les alibis tiennent-ils la route ?</h3></div><span class="f6-speed">Marche · 1,4 m/s</span></div>
-      ${demoNotice}${instruction}${cast}${characterSheet}
+      ${demoNotice}${instruction}
+      <div class="f6-step-label">1 · Choisir un suspect</div>${cast}
+      <div class="f6-step-label">2 · Choisir un trajet</div>
       <div class="f6-journey-choices" role="group" aria-label="Choisir le trajet à vérifier">${journeyCards}</div>
+      <div class="f6-step-label">3 · Comparer et répondre</div>
       <div class="f6-caseboard">
         <article class="f6-location-card">
           <div class="f6-location-art" style="--f6-room-art:url('${roomImagePath({ id: selectedJourney.fromPlaceId, name: selectedJourney.fromPlaceName })}')"><span>DÉCLARATION 1</span></div>

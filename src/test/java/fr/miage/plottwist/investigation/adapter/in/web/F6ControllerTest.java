@@ -1,5 +1,6 @@
 package fr.miage.plottwist.investigation.adapter.in.web;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -9,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import fr.miage.plottwist.investigation.application.port.in.F6UseCases;
 import fr.miage.plottwist.investigation.application.port.in.F6UseCases.TrajectoryView;
+import fr.miage.plottwist.investigation.domain.exception.PlaceNotFoundException;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,7 +23,19 @@ class F6ControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new F6Controller(useCases)).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(new F6Controller(useCases))
+                .setControllerAdvice(new F6ExceptionHandler())
+                .build();
+    }
+
+    @Test
+    void getTrajectories_returnsConflictWhenADeclarationReferencesAnUnknownPlace() throws Exception {
+        when(useCases.analyzeTrajectories()).thenThrow(new PlaceNotFoundException("r9"));
+
+        mockMvc.perform(get("/api/v1/f6/trajectories"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Données d'enquête incohérentes"))
+                .andExpect(jsonPath("$.detail").value(containsString("r9")));
     }
 
     @Test

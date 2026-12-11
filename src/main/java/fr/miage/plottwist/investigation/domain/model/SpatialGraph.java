@@ -132,6 +132,13 @@ public class SpatialGraph {
     }
 
     /**
+     * Indique si une pièce portant cet identifiant appartient au graphe.
+     */
+    public boolean containsPlace(PlaceId id) {
+        return graph.vertexSet().stream().anyMatch(place -> place.id().equals(id));
+    }
+
+    /**
      * Retourne toutes les pièces du graphe.
      */
     public Set<Place> getAllPlaces() {

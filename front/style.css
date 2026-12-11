@@ -621,9 +621,9 @@ h1 em { color: var(--lime); font-style: normal; }
   .f6-prompt { text-align: left; }
   .f6-cast { grid-template-columns: repeat(5, minmax(105px, 1fr)); overflow-x: auto; padding: 2px 2px 8px; scrollbar-color: var(--line) transparent; }
   .f6-cast-card { padding: 8px; }
-  .f6-caseboard { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .f6-time-check { grid-column: 1 / -1; grid-row: 2; }
-  .f6-location-art { min-height: 85px; }
+  .f6-caseboard { grid-template-columns: minmax(0, 1fr); }
+  .f6-time-check { grid-column: auto; grid-row: auto; }
+  .f6-location-art { min-height: 72px; }
   .f6-character-sheet { align-items: flex-start; }
   .f6-role-tag { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .f6-verdict { align-items: flex-start; flex-direction: column; gap: 4px; }
@@ -1434,6 +1434,12 @@ h1 em { color: #f1c776; }
 .f6-plan-link:hover { background: #f3e4d1; }
 .f6-answer-button { border-color: var(--line); background: #fffaf1; }
 .f6-answer-button:hover { border-color: #d5a467; }
+.f6-mission { margin-bottom: 4px; padding: 11px 13px; }
+.f6-mission > strong { font-size: 14px; }
+.f6-mission > small { font-size: 10px; }
+.f6-step-label { margin: 13px 0 6px; color: #824263; font: 700 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.f6-journey-choices { margin-top: 0; }
+.f6-caseboard { margin-top: 2px; }
 
 @media (max-width: 1050px) {
   .sidebar { width: 220px; flex-basis: 220px; }

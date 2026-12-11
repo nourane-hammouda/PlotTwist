@@ -44,6 +44,8 @@ export const investigation = {
     { id: "d4", suspectId: "s4", placeId: "r4", startTime: "21:50", endTime: "22:10", claimsAlone: false },
     { id: "d5", suspectId: "s5", placeId: "r1", startTime: "21:10", endTime: "21:20", claimsAlone: false },
     { id: "d6", suspectId: "s3", placeId: "r2", startTime: "21:30", endTime: "21:40", claimsAlone: false },
+    { id: "d7", suspectId: "s5", placeId: "r4", startTime: "21:20:10", endTime: "21:21", claimsAlone: false },
+    { id: "d8", suspectId: "s5", placeId: "r1", startTime: "21:21:01", endTime: "21:22", claimsAlone: false },
   ],
   f4Conflicts: [
     {
@@ -94,6 +96,32 @@ export const investigation = {
     "d4|d6|d6": false,
     "d5|d6|d5": false,
     "d5|d6|d6": false,
+    "d1|d7|d1": false,
+    "d1|d7|d7": false,
+    "d1|d8|d1": false,
+    "d1|d8|d8": false,
+    "d2|d7|d2": false,
+    "d2|d7|d7": false,
+    "d2|d8|d2": false,
+    "d2|d8|d8": false,
+    "d3|d7|d3": false,
+    "d3|d7|d7": false,
+    "d3|d8|d3": false,
+    "d3|d8|d8": false,
+    "d4|d7|d4": false,
+    "d4|d7|d7": false,
+    "d4|d8|d4": false,
+    "d4|d8|d8": false,
+    "d5|d7|d5": false,
+    "d5|d7|d7": false,
+    "d5|d8|d5": false,
+    "d5|d8|d8": false,
+    "d6|d7|d6": false,
+    "d6|d7|d7": false,
+    "d6|d8|d6": false,
+    "d6|d8|d8": false,
+    "d7|d8|d7": false,
+    "d7|d8|d8": false,
   },
   clues: [
     { id: "clue-1", title: "Un bouton de nacre", category: "OBJET", place: "La scène", description: "Retrouvé près du rideau. Une trace de fil noir accroche encore sa tranche.", discovered: true },
@@ -109,9 +137,9 @@ export const investigation = {
   solution: { suspectId: "s4", motive: "Protéger un secret", clueIds: ["clue-1", "clue-3"] },
 };
 
-function minutesSinceMidnight(time) {
-  const [hours, minutes] = time.split(":").map(Number);
-  return hours * 60 + minutes;
+function secondsSinceMidnight(time) {
+  const [hours, minutes, seconds = 0] = time.split(":").map(Number);
+  return hours * 3600 + minutes * 60 + seconds;
 }
 
 function shortestDemoRoute(fromId, toId) {
@@ -164,15 +192,45 @@ export function createDemoTrajectories() {
     claimsBySuspect.set(claim.suspectId, claims);
   }
 
-  return [...claimsBySuspect].flatMap(([suspectId, claims]) => {
-    claims.sort((left, right) => left.startTime.localeCompare(right.startTime));
+  // Même règle que TrajectoryAnalyzer côté serveur, pour que l'aperçu démo donne les mêmes verdicts.
+  const start = (claim) => secondsSinceMidnight(claim.startTime);
+  const end = (claim) => secondsSinceMidnight(claim.endTime);
+  const byChronology = (left, right) =>
+    start(left) - start(right) || end(left) - end(right) || left.id.localeCompare(right.id);
+  const latestEnding = (candidates) => candidates.reduce((best, claim) =>
+    best === null
+      || end(claim) - end(best) > 0
+      || (end(claim) === end(best) && (start(claim) - start(best) > 0
+        || (start(claim) === start(best) && claim.id.localeCompare(best.id) > 0)))
+      ? claim
+      : best, null);
+
+  const pairsFor = (claims) => {
+    const pairs = [];
+    claims.forEach((to, toIndex) => {
+      const earlier = claims.slice(0, toIndex);
+      const overlapping = earlier.filter((from) => start(from) < end(to) && start(to) < end(from));
+      const conflicting = overlapping.filter((from) => from.placeId !== to.placeId);
+      if (conflicting.length > 0) {
+        conflicting.forEach((from) => pairs.push([from, to]));
+        return;
+      }
+      const previous = overlapping.length > 0
+        ? latestEnding(overlapping)
+        : latestEnding(earlier.filter((from) => end(from) <= start(to)));
+      if (previous) pairs.push([previous, to]);
+    });
+    return pairs;
+  };
+
+  return [...claimsBySuspect].sort(([left], [right]) => left.localeCompare(right)).flatMap(([suspectId, claims]) => {
+    claims.sort(byChronology);
     const suspect = suspectsById.get(suspectId);
-    return claims.slice(1).map((to, index) => {
-      const from = claims[index];
+    return pairsFor(claims).map(([from, to]) => {
       const fromPlace = placesById.get(from.placeId);
       const toPlace = placesById.get(to.placeId);
       const route = shortestDemoRoute(from.placeId, to.placeId);
-      const availableSeconds = (minutesSinceMidnight(to.startTime) - minutesSinceMidnight(from.endTime)) * 60;
+      const availableSeconds = secondsSinceMidnight(to.startTime) - secondsSinceMidnight(from.endTime);
       const minimumTravelSeconds = route ? route.distanceMetres / 1.4 : 0;
       return {
         suspectId,

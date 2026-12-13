@@ -17,7 +17,8 @@ public class SpringSubjectiveEventRepository implements SubjectiveEventRepositor
     public SubjectiveEvent save(SubjectiveEvent event) {
         jpa.save(new SubjectiveEventEntity(
                 event.id(), event.seed(), event.title(), event.description(), event.occurredAt(),
-                event.subjectType(), event.declaredBy(), event.participants()));
+                event.subjectType(), event.declaredBy(), event.participants(),
+                event.placeId(), event.endsAt()));
         return event;
     }
 
@@ -31,6 +32,8 @@ public class SpringSubjectiveEventRepository implements SubjectiveEventRepositor
                 entity.getOccurredAt(),
                 entity.getSubjectType(),
                 entity.getDeclaredBy(),
-                entity.getParticipants())).toList();
+                entity.getParticipants(),
+                entity.getPlaceId(),
+                entity.getEndsAt())).toList();
     }
 }

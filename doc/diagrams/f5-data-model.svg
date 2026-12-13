@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title description">
+  <title id="title">F5 — schéma relationnel PostgreSQL</title>
+  <desc id="description">Deux tables F5 stockent le complot secondaire et son chemin ordonné. Les identifiants initiateur, cible et suspects référencent les profils F1.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#68589c"/>
+    </marker>
+    <style>
+      text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;fill:#252a3b}
+      .title{font-size:27px;font-weight:700}
+      .table{fill:#fff;stroke:#68589c;stroke-width:2}
+      .source{fill:#eef7f2;stroke:#4f9475;stroke-width:2}
+      .head{font-size:18px;font-weight:700}
+      .field{font-size:14px}
+      .meta{font-size:12px;fill:#5a6072}
+      .divider{stroke:#ded8ce;stroke-width:1}
+      .edge{fill:none;stroke:#68589c;stroke-width:2;marker-end:url(#arrow)}
+      .fk{font-size:12px;fill:#68589c}
+    </style>
+  </defs>
+  <rect width="1200" height="560" fill="#f7f3eb"/>
+  <text x="30" y="42" class="title">F5 · Schéma relationnel — migration Flyway V7</text>
+
+  <rect x="30" y="100" width="300" height="260" rx="12" class="source"/>
+  <text x="52" y="136" class="meta">&lt;&lt; F1 · table existante &gt;&gt;</text>
+  <text x="52" y="169" class="head">suspect_profile</text>
+  <line x1="30" y1="184" x2="330" y2="184" class="divider"/>
+  <text x="52" y="218" class="field">PK  id UUID</text>
+  <text x="52" y="247" class="field">    seed VARCHAR(16)</text>
+  <text x="52" y="276" class="field">    name VARCHAR(120)</text>
+  <text x="52" y="305" class="field">    role VARCHAR(120)</text>
+  <text x="52" y="334" class="field">    biography VARCHAR(1000)</text>
+
+  <rect x="455" y="75" width="355" height="335" rx="12" class="table"/>
+  <text x="480" y="112" class="meta">&lt;&lt; F5 · entité principale &gt;&gt;</text>
+  <text x="480" y="145" class="head">f5_secondary_plot</text>
+  <line x1="455" y1="160" x2="810" y2="160" class="divider"/>
+  <text x="480" y="196" class="field">PK  id UUID</text>
+  <text x="480" y="225" class="field">    seed VARCHAR(16) NOT NULL</text>
+  <text x="480" y="254" class="field">    motif VARCHAR(32) NOT NULL</text>
+  <text x="480" y="283" class="field">FK  initiator_id UUID</text>
+  <text x="480" y="312" class="field">FK  target_id UUID</text>
+  <text x="480" y="341" class="field">    title VARCHAR(160)</text>
+  <text x="480" y="370" class="field">    description VARCHAR(2000)</text>
+  <text x="480" y="397" class="meta">INDEX idx_f5_secondary_plot_seed(seed)</text>
+
+  <rect x="870" y="125" width="300" height="250" rx="12" class="table"/>
+  <text x="892" y="162" class="meta">&lt;&lt; F5 · chemin ordonné &gt;&gt;</text>
+  <text x="892" y="195" class="head">f5_secondary_plot_suspect</text>
+  <line x1="870" y1="210" x2="1170" y2="210" class="divider"/>
+  <text x="892" y="246" class="field">PK, FK  plot_id UUID</text>
+  <text x="892" y="275" class="field">PK      position INTEGER</text>
+  <text x="892" y="304" class="field">FK      suspect_id UUID</text>
+  <text x="892" y="343" class="meta">PK composée (plot_id, position)</text>
+  <text x="892" y="363" class="meta">ON DELETE CASCADE sur plot_id</text>
+
+  <path d="M455 280H390V230H330" class="edge"/>
+  <text x="342" y="218" class="fk">initiator_id → id</text>
+  <path d="M455 310H390V270H330" class="edge"/>
+  <text x="342" y="292" class="fk">target_id → id</text>
+  <path d="M870 290H840V340H810" class="edge"/>
+  <text x="812" y="324" class="fk">plot_id → id</text>
+  <path d="M870 320H390V315H330" class="edge"/>
+  <text x="572" y="306" class="fk">suspect_id → suspect_profile.id</text>
+
+  <rect x="30" y="435" width="1140" height="90" rx="12" fill="#fffdf8" stroke="#e3dccf" stroke-width="2"/>
+  <text x="55" y="469" class="field">Important : les FK garantissent l’existence des profils, mais pas leur égalité de seed avec le complot.</text>
+  <text x="55" y="500" class="field">L’ordre du chemin est stocké via position; les identifiants répétés sont rejetés par le modèle Java.</text>
+</svg>

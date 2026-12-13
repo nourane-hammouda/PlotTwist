@@ -10,9 +10,7 @@ import fr.miage.plottwist.investigation.domain.model.SuspectProfile;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.stereotype.Service;
 
-@Service
 public class F1Service implements F1UseCases {
     private final SuspectProfileRepository profiles;
     private final SubjectiveEventRepository events;
@@ -47,12 +45,28 @@ public class F1Service implements F1UseCases {
             SubjectiveEvent.SubjectType subjectType,
             UUID declaredBy,
             List<UUID> participants) {
+        return createEvent(
+                seed, title, description, occurredAt, subjectType, declaredBy, participants, null, null);
+    }
+
+    @Override
+    public SubjectiveEvent createEvent(
+            String seed,
+            String title,
+            String description,
+            Instant occurredAt,
+            SubjectiveEvent.SubjectType subjectType,
+            UUID declaredBy,
+            List<UUID> participants,
+            String placeId,
+            Instant endsAt) {
         findProfile(seed, declaredBy);
         for (UUID participant : participants) {
             findProfile(seed, participant);
         }
         SubjectiveEvent event = new SubjectiveEvent(
-                UUID.randomUUID(), seed, title, description, occurredAt, subjectType, declaredBy, participants);
+                UUID.randomUUID(), seed, title, description, occurredAt, subjectType, declaredBy, participants,
+                placeId, endsAt);
         return events.save(event);
     }
 

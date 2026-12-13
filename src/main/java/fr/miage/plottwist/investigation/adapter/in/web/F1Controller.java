@@ -6,6 +6,7 @@ import fr.miage.plottwist.investigation.domain.model.SuspectProfile;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
@@ -69,7 +70,9 @@ public class F1Controller {
                 request.occurredAt(),
                 request.subjectType(),
                 request.declaredBy(),
-                request.participants()));
+                request.participants(),
+                request.placeId(),
+                request.endsAt()));
     }
 
     @GetMapping("/graph")
@@ -89,7 +92,9 @@ public class F1Controller {
             @NotNull Instant occurredAt,
             @NotNull SubjectiveEvent.SubjectType subjectType,
             @NotNull UUID declaredBy,
-            @NotNull @Size(min = 1, max = 4) List<UUID> participants) {}
+            @NotNull @Size(min = 1, max = 4) List<UUID> participants,
+            @Pattern(regexp = "(?s).*\\S.*") @Size(max = 100) String placeId,
+            Instant endsAt) {}
 
     public record SuspectProfileResponse(
             UUID id, String seed, String name, String role, String biography) {
@@ -107,11 +112,13 @@ public class F1Controller {
             Instant occurredAt,
             SubjectiveEvent.SubjectType subjectType,
             UUID declaredBy,
-            List<UUID> participants) {
+            List<UUID> participants,
+            String placeId,
+            Instant endsAt) {
         static SubjectiveEventResponse from(SubjectiveEvent event) {
             return new SubjectiveEventResponse(
                     event.id(), event.seed(), event.title(), event.description(), event.occurredAt(),
-                    event.subjectType(), event.declaredBy(), event.participants());
+                    event.subjectType(), event.declaredBy(), event.participants(), event.placeId(), event.endsAt());
         }
     }
 }

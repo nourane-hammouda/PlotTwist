@@ -13,9 +13,11 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.context.jdbc.Sql;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Sql("/sql/af42-fixture.sql")
 class F4ControllerIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
@@ -24,10 +26,14 @@ class F4ControllerIntegrationTest {
     void returnsFixtureDeclarations() throws Exception {
         mockMvc.perform(get("/api/v1/f4/declarations"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(6)))
+                .andExpect(jsonPath("$", hasSize(8)))
                 .andExpect(jsonPath("$[0].id", is("d1")))
                 .andExpect(jsonPath("$[0].suspectName", is("Éloïse Varenne")))
-                .andExpect(jsonPath("$[0].startTime", is("21:00")));
+                .andExpect(jsonPath("$[0].startTime", is("21:00")))
+                .andExpect(jsonPath("$[?(@.id == 'd7')].startTime",
+                        org.hamcrest.Matchers.hasItem("21:20:10")))
+                .andExpect(jsonPath("$[?(@.id == 'd8')].startTime",
+                        org.hamcrest.Matchers.hasItem("21:21:01")));
     }
 
     @Test

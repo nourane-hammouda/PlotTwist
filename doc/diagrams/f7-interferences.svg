@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title description">
+  <title id="title">F7 — Détection des interférences</title>
+  <desc id="description">Les événements F1 admissibles et les traces F3 sont normalisés en intervalles. Les relations d’Allen alimentent un détecteur qui signale trois types d’interférences possibles.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#6b57db"/>
+    </marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #201d38; }
+      .title { font-size: 28px; font-weight: 700; }
+      .head { font-size: 19px; font-weight: 700; }
+      .body { font-size: 15px; fill: #5b576d; }
+      .small { font-size: 13px; fill: #77738b; }
+      .box { fill: #fffdf8; stroke: #d9d1c6; stroke-width: 2; }
+      .input { fill: #f0eefc; stroke: #b8aff0; }
+      .process { fill: #e9f6f0; stroke: #83c7a7; }
+      .result { fill: #fff6e5; stroke: #e5c878; }
+      .arrow { fill: none; stroke: #6b57db; stroke-width: 3; marker-end: url(#arrow); }
+      .tag { fill: #6b57db; }
+      .tag-text { fill: #fff; font-size: 12px; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1200" height="520" fill="#f7f3eb"/>
+  <text x="40" y="52" class="title">F7 · Des alibis et des traces aux interférences possibles</text>
+
+  <rect x="40" y="112" width="260" height="112" rx="16" class="box input"/>
+  <text x="64" y="149" class="head">Alibis F1</text>
+  <text x="64" y="177" class="body">LOCATION ou ALIBI</text>
+  <text x="64" y="200" class="small">Participant unique, lieu renseigné</text>
+
+  <rect x="40" y="284" width="260" height="112" rx="16" class="box input"/>
+  <text x="64" y="321" class="head">Traces F3</text>
+  <text x="64" y="349" class="body">Filtrées par lieu renseigné</text>
+  <text x="64" y="372" class="small">Instant ± 1 minute</text>
+
+  <path d="M310 168H385V235H425" class="arrow"/>
+  <path d="M310 340H385V275H425" class="arrow"/>
+
+  <rect x="435" y="175" width="300" height="160" rx="18" class="box process"/>
+  <text x="585" y="214" text-anchor="middle" class="head">InterferenceDetector</text>
+  <text x="585" y="246" text-anchor="middle" class="body">Compare les intervalles</text>
+  <text x="585" y="272" text-anchor="middle" class="body">avec les 13 relations d’Allen</text>
+  <rect x="518" y="293" width="134" height="24" rx="12" class="tag"/>
+  <text x="585" y="310" text-anchor="middle" class="tag-text">sharesTime()</text>
+
+  <path d="M745 255H795" class="arrow"/>
+  <text x="585" y="362" text-anchor="middle" class="small">Signale une interférence possible, ne tranche pas</text>
+
+  <rect x="805" y="102" width="350" height="82" rx="15" class="box result"/>
+  <text x="830" y="136" class="head">Ubiquité</text>
+  <text x="830" y="163" class="body">Même suspect, lieux distincts, temps commun</text>
+
+  <rect x="805" y="218" width="350" height="82" rx="15" class="box result"/>
+  <text x="830" y="252" class="head">Solitude contredite par un suspect</text>
+  <text x="830" y="279" class="body">Un autre suspect au même lieu, même créneau</text>
+
+  <rect x="805" y="334" width="350" height="82" rx="15" class="box result"/>
+  <text x="830" y="368" class="head">Solitude contredite par une trace</text>
+  <text x="830" y="395" class="body">Trace localisée pendant un alibi déclaré seul</text>
+
+  <path d="M780 255V143H800" class="arrow"/>
+  <path d="M780 255H800" class="arrow"/>
+  <path d="M780 255V375H800" class="arrow"/>
+
+  <text x="40" y="472" class="small">F7 lit les événements F1 admissibles : fin explicite ou durée par défaut de 15 minutes ; la fixture #AF42 en fournit deux exemples.</text>
+</svg>

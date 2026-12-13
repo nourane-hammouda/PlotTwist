@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1060" viewBox="0 0 1600 1060" role="img" aria-labelledby="title description">
+  <title id="title">F5 — diagramme de classes et architecture</title>
+  <desc id="description">Diagramme hexagonal F5 : profils et événements F1 alimentent le générateur BFS; le service applicatif orchestre les ports; le contrôleur REST et l’adaptateur JPA exposent et stockent les complots secondaires.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#68589c"/>
+    </marker>
+    <marker id="triangle" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#fffdf8" stroke="#68589c"/>
+    </marker>
+    <style>
+      text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;fill:#252a3b}
+      .title{font-size:28px;font-weight:700}
+      .lane{fill:#fffdf8;stroke:#e3dccf;stroke-width:2}
+      .lane-title{font-size:17px;font-weight:700;letter-spacing:1px;fill:#68589c}
+      .box{fill:#fff;stroke:#68589c;stroke-width:2}
+      .domain{fill:#f4f1ff;stroke:#68589c;stroke-width:2}
+      .infra{fill:#f4f8fa;stroke:#6684a8;stroke-width:2}
+      .f1{fill:#eef7f2;stroke:#4f9475;stroke-width:2}
+      .head{font-size:18px;font-weight:700}
+      .stereo{font-size:12px;font-weight:700;fill:#68589c}
+      .field{font-size:13px}
+      .small{font-size:11px;fill:#555b70}
+      .divider{stroke:#ddd6ca;stroke-width:1.5}
+      .edge{fill:none;stroke:#68589c;stroke-width:2;marker-end:url(#arrow)}
+      .impl{fill:none;stroke:#68589c;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#triangle)}
+      .f1edge{fill:none;stroke:#4f9475;stroke-width:2;stroke-dasharray:5 5;marker-end:url(#arrow)}
+      .label{font-size:11px;fill:#555b70}
+    </style>
+  </defs>
+  <rect width="1600" height="1060" fill="#f7f3eb"/>
+  <text x="30" y="42" class="title">F5 · Motifs de mensonges et secrets — classes et dépendances</text>
+
+  <rect x="25" y="70" width="520" height="910" rx="14" class="lane"/>
+  <rect x="565" y="70" width="440" height="910" rx="14" class="lane"/>
+  <rect x="1025" y="70" width="550" height="910" rx="14" class="lane"/>
+  <text x="45" y="103" class="lane-title">DOMAINE · F1 ET F5</text>
+  <text x="585" y="103" class="lane-title">APPLICATION</text>
+  <text x="1045" y="103" class="lane-title">ADAPTATEURS / INFRASTRUCTURE</text>
+
+  <g>
+    <rect x="50" y="135" width="220" height="165" rx="10" class="f1"/>
+    <text x="67" y="162" class="stereo">&lt;&lt;record F1&gt;&gt;</text>
+    <text x="67" y="191" class="head">SuspectProfile</text>
+    <line x1="50" y1="203" x2="270" y2="203" class="divider"/>
+    <text x="67" y="231" class="field">id : UUID</text>
+    <text x="67" y="254" class="field">seed · name · role</text>
+    <text x="67" y="277" class="field">biography</text>
+  </g>
+  <g>
+    <rect x="295" y="135" width="220" height="200" rx="10" class="f1"/>
+    <text x="312" y="162" class="stereo">&lt;&lt;record F1&gt;&gt;</text>
+    <text x="312" y="191" class="head">SubjectiveEvent</text>
+    <line x1="295" y1="203" x2="515" y2="203" class="divider"/>
+    <text x="312" y="231" class="field">id · seed · title</text>
+    <text x="312" y="254" class="field">subjectType · occurredAt</text>
+    <text x="312" y="277" class="field">declaredBy : UUID</text>
+    <text x="312" y="300" class="field">participants : List&lt;UUID&gt;</text>
+    <text x="312" y="322" class="small">1 à 4 participants</text>
+  </g>
+  <g>
+    <rect x="50" y="400" width="300" height="260" rx="10" class="domain"/>
+    <text x="67" y="427" class="stereo">&lt;&lt;record métier F5&gt;&gt;</text>
+    <text x="67" y="456" class="head">SecondaryPlot</text>
+    <line x1="50" y1="468" x2="350" y2="468" class="divider"/>
+    <text x="67" y="496" class="field">id : UUID · seed : String</text>
+    <text x="67" y="519" class="field">motif : LieMotif</text>
+    <text x="67" y="542" class="field">initiatorId / targetId : UUID</text>
+    <text x="67" y="565" class="field">title · description</text>
+    <text x="67" y="588" class="field">suspectPath : List&lt;UUID&gt;</text>
+    <text x="67" y="620" class="small">chemin immuable, distinct, ≥ 2</text>
+    <text x="67" y="640" class="small">extrémités = initiateur et cible</text>
+  </g>
+  <g>
+    <rect x="375" y="400" width="140" height="125" rx="10" class="domain"/>
+    <text x="392" y="427" class="stereo">&lt;&lt;enum&gt;&gt;</text>
+    <text x="392" y="456" class="head">LieMotif</text>
+    <line x1="375" y1="468" x2="515" y2="468" class="divider"/>
+    <text x="392" y="496" class="field">THEFT</text>
+    <text x="392" y="516" class="field">BLACKMAIL</text>
+  </g>
+  <g>
+    <rect x="50" y="710" width="465" height="200" rx="10" class="domain"/>
+    <text x="67" y="737" class="stereo">&lt;&lt;algorithme domaine&gt;&gt;</text>
+    <text x="67" y="766" class="head">SecondaryPlotGenerator</text>
+    <line x1="50" y1="778" x2="515" y2="778" class="divider"/>
+    <text x="67" y="807" class="field">buildAdjacency(profiles, events)</text>
+    <text x="67" y="832" class="field">shortestPath(source, target, adjacency)</text>
+    <text x="67" y="857" class="field">generate(seed, profiles, events)</text>
+    <text x="67" y="887" class="small">adjacence simple + BFS FIFO + prédécesseurs</text>
+  </g>
+
+  <g>
+    <rect x="590" y="135" width="390" height="145" rx="10" class="box"/>
+    <text x="607" y="162" class="stereo">&lt;&lt;port entrant&gt;&gt;</text>
+    <text x="607" y="191" class="head">F5UseCases</text>
+    <line x1="590" y1="203" x2="980" y2="203" class="divider"/>
+    <text x="607" y="232" class="field">findPlots · findPlot · generatePlots</text>
+    <text x="607" y="259" class="field">summary → F5Summary</text>
+  </g>
+  <g>
+    <rect x="590" y="345" width="390" height="220" rx="10" class="box"/>
+    <text x="607" y="372" class="stereo">&lt;&lt;service applicatif&gt;&gt;</text>
+    <text x="607" y="401" class="head">F5Service</text>
+    <line x1="590" y1="413" x2="980" y2="413" class="divider"/>
+    <text x="607" y="442" class="field">implémente F5UseCases</text>
+    <text x="607" y="467" class="field">lit profils et événements F1 par seed</text>
+    <text x="607" y="492" class="field">orchestre le générateur BFS</text>
+    <text x="607" y="517" class="field">remplace les résultats persistés</text>
+    <text x="607" y="547" class="small">pas de décision de culpabilité principale</text>
+  </g>
+  <g>
+    <rect x="590" y="640" width="390" height="170" rx="10" class="box"/>
+    <text x="607" y="667" class="stereo">&lt;&lt;port sortant&gt;&gt;</text>
+    <text x="607" y="696" class="head">SecondaryPlotRepository</text>
+    <line x1="590" y1="708" x2="980" y2="708" class="divider"/>
+    <text x="607" y="737" class="field">replaceBySeed(seed, plots)</text>
+    <text x="607" y="762" class="field">findBySeed · findByIdAndSeed</text>
+    <text x="607" y="792" class="small">contrat de persistance du domaine</text>
+  </g>
+
+  <g>
+    <rect x="1050" y="135" width="490" height="160" rx="10" class="box"/>
+    <text x="1067" y="162" class="stereo">&lt;&lt;adaptateur entrant REST&gt;&gt;</text>
+    <text x="1067" y="191" class="head">F5Controller</text>
+    <line x1="1050" y1="203" x2="1540" y2="203" class="divider"/>
+    <text x="1067" y="232" class="field">GET /plots · GET /plots/{id}</text>
+    <text x="1067" y="257" class="field">POST /generate · GET /summary</text>
+    <text x="1067" y="282" class="small">DTO SecondaryPlotResponse</text>
+  </g>
+  <g>
+    <rect x="1050" y="365" width="490" height="160" rx="10" class="infra"/>
+    <text x="1067" y="392" class="stereo">&lt;&lt;adaptateur sortant JPA&gt;&gt;</text>
+    <text x="1067" y="421" class="head">SpringSecondaryPlotRepository</text>
+    <line x1="1050" y1="433" x2="1540" y2="433" class="divider"/>
+    <text x="1067" y="462" class="field">mapping domaine ↔ entité</text>
+    <text x="1067" y="487" class="field">remplacement transactionnel par seed</text>
+    <text x="1067" y="512" class="small">ordre stable à la lecture</text>
+  </g>
+  <g>
+    <rect x="1050" y="595" width="490" height="165" rx="10" class="infra"/>
+    <text x="1067" y="622" class="stereo">&lt;&lt;JPA / Spring Data&gt;&gt;</text>
+    <text x="1067" y="651" class="head">SecondaryPlotEntity</text>
+    <line x1="1050" y1="663" x2="1540" y2="663" class="divider"/>
+    <text x="1067" y="692" class="field">SecondaryPlotJpaRepository</text>
+    <text x="1067" y="717" class="field">ElementCollection suspectPath + OrderColumn</text>
+    <text x="1067" y="747" class="small">findBySeedOrderByIdAsc</text>
+  </g>
+  <g>
+    <rect x="1050" y="830" width="490" height="95" rx="10" class="infra"/>
+    <text x="1067" y="857" class="stereo">&lt;&lt;Flyway V7 / PostgreSQL&gt;&gt;</text>
+    <text x="1067" y="886" class="head">f5_secondary_plot</text>
+    <text x="1280" y="886" class="head">f5_secondary_plot_suspect</text>
+    <text x="1067" y="912" class="small">seed · motif · endpoints · chemin ordonné</text>
+  </g>
+
+  <path d="M1050 215H980" class="edge"/>
+  <text x="987" y="202" class="label">appelle</text>
+  <path d="M785 345V280" class="impl"/>
+  <text x="795" y="317" class="label">implémente</text>
+  <path d="M785 565V640" class="edge"/>
+  <text x="795" y="610" class="label">utilise</text>
+  <path d="M1050 445H1015V720H980" class="impl"/>
+  <text x="1008" y="595" class="label" transform="rotate(-90 1008 595)">implémente le port</text>
+  <path d="M1295 525V595" class="edge"/>
+  <path d="M1295 760V830" class="edge"/>
+  <path d="M590 430H555V810H515" class="edge"/>
+  <text x="548" y="681" class="label" transform="rotate(-90 548 681)">appelle</text>
+  <path d="M350 455H375" class="edge"/>
+  <path d="M160 300V400" class="f1edge"/>
+  <path d="M405 335V710" class="f1edge"/>
+  <text x="415" y="680" class="label" transform="rotate(-90 415 680)">participants exploités</text>
+  <text x="45" y="955" class="small">F1 fournit les profils et événements. Les flèches pointillées vertes indiquent les données sources réutilisées par F5.</text>
+</svg>

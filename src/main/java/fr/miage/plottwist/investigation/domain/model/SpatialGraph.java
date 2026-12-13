@@ -2,9 +2,12 @@ package fr.miage.plottwist.investigation.domain.model;
 
 import org.jgrapht.Graph;
 import org.jgrapht.alg.connectivity.ConnectivityInspector;
+import org.jgrapht.alg.shortestpath.DijkstraShortestPath;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.SimpleWeightedGraph;
+import org.jgrapht.GraphPath;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -109,6 +112,30 @@ public class SpatialGraph {
                     "Aucun passage direct entre " + a.value() + " et " + b.value());
         }
         return graph.getEdgeWeight(edge);
+    }
+
+    /**
+     * Calcule le trajet de distance minimale entre deux pièces.
+     *
+     * @return le trajet et sa distance, ou une valeur vide si les pièces ne sont pas reliées
+     * @throws IllegalArgumentException si l'une des pièces est absente du graphe
+     */
+    public Optional<SpatialRoute> findShortestRoute(PlaceId from, PlaceId to) {
+        Place source = findOrThrow(from);
+        Place target = findOrThrow(to);
+        GraphPath<Place, DefaultWeightedEdge> path =
+                new DijkstraShortestPath<>(graph).getPath(source, target);
+        if (path == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new SpatialRoute(path.getVertexList(), path.getWeight()));
+    }
+
+    /**
+     * Indique si une pièce portant cet identifiant appartient au graphe.
+     */
+    public boolean containsPlace(PlaceId id) {
+        return graph.vertexSet().stream().anyMatch(place -> place.id().equals(id));
     }
 
     /**

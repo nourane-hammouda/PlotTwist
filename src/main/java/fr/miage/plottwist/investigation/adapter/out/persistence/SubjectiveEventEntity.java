@@ -34,6 +34,12 @@ public class SubjectiveEventEntity {
     @Column(name = "occurred_at", nullable = false)
     private Instant occurredAt;
 
+    @Column(name = "place_id", length = 100)
+    private String placeId;
+
+    @Column(name = "ends_at")
+    private Instant endsAt;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "subject_type", nullable = false, length = 32)
     private SubjectiveEvent.SubjectType subjectType;
@@ -53,11 +59,20 @@ public class SubjectiveEventEntity {
     public SubjectiveEventEntity(
             UUID id, String seed, String title, String description, Instant occurredAt,
             SubjectiveEvent.SubjectType subjectType, UUID declaredBy, List<UUID> participants) {
+        this(id, seed, title, description, occurredAt, subjectType, declaredBy, participants, null, null);
+    }
+
+    public SubjectiveEventEntity(
+            UUID id, String seed, String title, String description, Instant occurredAt,
+            SubjectiveEvent.SubjectType subjectType, UUID declaredBy, List<UUID> participants,
+            String placeId, Instant endsAt) {
         this.id = id;
         this.seed = seed;
         this.title = title;
         this.description = description;
         this.occurredAt = occurredAt;
+        this.placeId = placeId;
+        this.endsAt = endsAt;
         this.subjectType = subjectType;
         this.declaredBy = declaredBy;
         this.participants = new ArrayList<>(participants);
@@ -68,6 +83,8 @@ public class SubjectiveEventEntity {
     public String getTitle() { return title; }
     public String getDescription() { return description; }
     public Instant getOccurredAt() { return occurredAt; }
+    public String getPlaceId() { return placeId; }
+    public Instant getEndsAt() { return endsAt; }
     public SubjectiveEvent.SubjectType getSubjectType() { return subjectType; }
     public UUID getDeclaredBy() { return declaredBy; }
     public List<UUID> getParticipants() { return participants; }

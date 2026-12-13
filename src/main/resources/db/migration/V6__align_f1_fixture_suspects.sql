@@ -55,31 +55,33 @@ AND NOT EXISTS (
     WHERE seed = '#AF42' AND name = 'Léonard Faye'
 );
 
-WITH leonard AS (
-    SELECT id
-    FROM suspect_profile
-    WHERE seed = '#AF42' AND name = 'Léonard Faye'
-),
-inserted_event AS (
-    INSERT INTO subjective_event
-        (id, seed, title, description, occurred_at, subject_type, declared_by)
-    SELECT gen_random_uuid(), '#AF42', 'Léonard évoque une répétition',
-           'Léonard affirme avoir aperçu Gabriel près des coulisses.',
-           TIMESTAMPTZ '2026-11-24 20:30:00+00', 'ACTIVITY', leonard.id
-    FROM leonard
-    WHERE EXISTS (
-        SELECT 1 FROM suspect_profile
-        WHERE seed = '#AF42' AND name = 'Gabriel Moreau'
-    )
-    AND NOT EXISTS (
-        SELECT 1 FROM subjective_event
-        WHERE seed = '#AF42' AND title = 'Léonard évoque une répétition'
-    )
-    RETURNING id
-)
+INSERT INTO subjective_event
+    (id, seed, title, description, occurred_at, subject_type, declared_by)
+SELECT gen_random_uuid(), '#AF42', 'Léonard évoque une répétition',
+       'Léonard affirme avoir aperçu Gabriel près des coulisses.',
+      TIMESTAMP WITH TIME ZONE '2026-11-24 20:30:00+00', 'ACTIVITY', leonard.id
+FROM suspect_profile AS leonard
+WHERE leonard.seed = '#AF42'
+  AND leonard.name = 'Léonard Faye'
+  AND EXISTS (
+      SELECT 1 FROM suspect_profile
+      WHERE seed = '#AF42' AND name = 'Gabriel Moreau'
+  )
+  AND NOT EXISTS (
+      SELECT 1 FROM subjective_event
+      WHERE seed = '#AF42' AND title = 'Léonard évoque une répétition'
+  );
+
 INSERT INTO subjective_event_participant (event_id, suspect_id)
-SELECT inserted_event.id, participant.id
-FROM inserted_event
+SELECT event.id, participant.id
+FROM subjective_event AS event
 JOIN suspect_profile AS participant
   ON participant.seed = '#AF42'
- AND participant.name IN ('Léonard Faye', 'Gabriel Moreau');
+ AND participant.name IN ('Léonard Faye', 'Gabriel Moreau')
+WHERE event.seed = '#AF42'
+  AND event.title = 'Léonard évoque une répétition'
+  AND NOT EXISTS (
+      SELECT 1 FROM subjective_event_participant AS existing
+      WHERE existing.event_id = event.id
+        AND existing.suspect_id = participant.id
+  );

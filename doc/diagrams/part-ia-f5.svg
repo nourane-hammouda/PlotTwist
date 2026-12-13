@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180mm" height="86.54mm" viewBox="0 0 1040 500" role="img" aria-labelledby="title desc">
+  <title id="title">F5 — estimation déclarative de la part IA par compétence</title>
+  <desc id="desc">Estimation F5 : idéation 10 %, conception 20 %, spécification 25 %, algorithmique 25 %, validation 25 %, code 70 %, tests 65 %, CI/CD 0 %, rédaction 75 %, débogage 35 %. Plafonds : 30, 30, 30, 25, 25, 90, 80, 60, 60 et 60 % respectivement. L’estimation de rédaction dépasse le plafond de 15 points.</desc>
+  <style>
+    text { font-family: Inter, "Helvetica Neue", Arial, sans-serif; fill: #252a3b; }
+    .title { font-size: 23px; font-weight: 700; }
+    .section { font-size: 16px; font-weight: 700; letter-spacing: 1.3px; }
+    .label { font-size: 15px; font-weight: 600; }
+    .detail { font-size: 15px; fill: #555b70; }
+    .tick { font-size: 12px; fill: #73788a; }
+    .ring { fill: none; stroke: #dfe2ec; stroke-width: 1.5; }
+    .axis { stroke: #dfe2ec; stroke-width: 1.5; }
+    .split { stroke: #9b9daf; stroke-width: 2; stroke-dasharray: 5 6; }
+    .high { fill: #239d70; }
+    .low { fill: #6550d9; }
+    .goal { fill: #6550d9; fill-opacity: .08; stroke: #6550d9; stroke-width: 4; stroke-dasharray: 9 6; }
+    .actual { fill: #239d70; fill-opacity: .18; stroke: #239d70; stroke-width: 4; }
+  </style>
+
+  <text x="26" y="38" class="title">F5 · Part IA estimée par compétence</text>
+  <path d="M180 75 A170 170 0 0 0 180 415 Z" fill="#eaf6f0"/>
+  <path d="M180 75 A170 170 0 0 1 180 415 Z" fill="#f0eefc"/>
+  <text x="76" y="72" class="section high">HAUT NIVEAU</text>
+  <text x="222" y="72" class="section low">BAS NIVEAU</text>
+
+  <circle cx="180" cy="245" r="34" class="ring"/>
+  <circle cx="180" cy="245" r="68" class="ring"/>
+  <circle cx="180" cy="245" r="102" class="ring"/>
+  <circle cx="180" cy="245" r="136" class="ring"/>
+  <circle cx="180" cy="245" r="170" class="ring"/>
+
+  <line x1="180" y1="245" x2="80" y2="107" class="axis"/>
+  <line x1="180" y1="245" x2="280" y2="107" class="axis"/>
+  <line x1="180" y1="245" x2="342" y2="192" class="axis"/>
+  <line x1="180" y1="245" x2="350" y2="245" class="axis"/>
+  <line x1="180" y1="245" x2="342" y2="298" class="axis"/>
+  <line x1="180" y1="245" x2="280" y2="383" class="axis"/>
+  <line x1="180" y1="245" x2="80" y2="383" class="axis"/>
+  <line x1="180" y1="245" x2="18" y2="298" class="axis"/>
+  <line x1="180" y1="245" x2="10" y2="245" class="axis"/>
+  <line x1="180" y1="245" x2="18" y2="192" class="axis"/>
+  <line x1="180" y1="67" x2="180" y2="423" class="split"/>
+
+  <polygon points="150,203.7 180,92 259.9,135 277,213.5 277,276.5 240,327.5 180,287.5 155,279.4 131.5,260.8 131.5,229.2" class="goal"/>
+  <polygon points="170,231.2 180,126 245,155.6 180,245 301.3,284.4 215,293.1 180,287.5 155,279.4 139.6,258.1 147.7,234.5" class="actual"/>
+
+  <text x="164" y="78" class="tick">100</text>
+  <text x="164" y="112" class="tick">80</text>
+  <text x="164" y="146" class="tick">60</text>
+  <text x="164" y="180" class="tick">40</text>
+  <text x="164" y="214" class="tick">20</text>
+  <text x="164" y="249" class="tick">0</text>
+  <text x="40" y="97" text-anchor="middle" class="label">Idéation</text>
+  <text x="305" y="97" text-anchor="middle" class="label">Code</text>
+  <text x="367" y="184" class="label">Tests</text>
+  <text x="363" y="250" class="label">CI/CD</text>
+  <text x="358" y="315" class="label">Rédaction</text>
+  <text x="294" y="410" text-anchor="middle" class="label">Débogage</text>
+  <text x="69" y="410" text-anchor="middle" class="label">Validation</text>
+  <text x="8" y="326" class="label">Algorithmique</text>
+  <text x="6" y="250" class="label">Spécification</text>
+  <text x="16" y="176" class="label">Conception</text>
+
+  <rect x="565" y="90" width="430" height="320" rx="18" fill="#ffffff" stroke="#e3e5ec" stroke-width="2"/>
+  <line x1="600" y1="126" x2="620" y2="126" stroke="#6550d9" stroke-width="4" stroke-dasharray="7 5"/>
+  <text x="632" y="132" class="detail">Plafond IA par compétence</text>
+  <line x1="600" y1="160" x2="620" y2="160" stroke="#239d70" stroke-width="4"/>
+  <text x="632" y="166" class="detail">Estimation déclarative F5</text>
+  <text x="600" y="210" class="detail">Haut niveau : 21,0 % (moyenne)</text>
+  <text x="600" y="244" class="detail">Bas niveau : 49,0 % (moyenne)</text>
+  <text x="600" y="288" class="detail">Moyenne F5 : 35,0 %</text>
+  <text x="600" y="322" class="detail">Estimation à valider par la responsable</text>
+  <text x="600" y="356" class="detail">Rédaction : 75 % · plafond : 60 %</text>
+  <text x="600" y="388" class="detail">Dépassement déclaré : 15 points</text>
+</svg>

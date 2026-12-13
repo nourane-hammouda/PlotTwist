@@ -7,9 +7,7 @@ import fr.miage.plottwist.investigation.domain.model.TraceType;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.stereotype.Service;
 
-@Service
 public class F3Service implements F3UseCases {
     private final TraceRepository traces;
 

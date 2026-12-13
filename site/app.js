@@ -9,16 +9,16 @@ const features = [
   "F8 · Confrontation",
 ];
 const skills = [
-  { name: "Idéation", level: "Haut", values: [15, 15, 28, 20, 10, 10, null, 45], cap: 30 },
-  { name: "Conception", level: "Haut", values: [65, 25, 40, 35, 20, 25, null, 45], cap: 30 },
-  { name: "Spécification", level: "Haut", values: [45, 30, 35, 40, 20, 30, null, 70], cap: 30 },
-  { name: "Algorithmique", level: "Haut", values: [65, 15, 5, 50, 25, 20, null, 50], cap: 25 },
-  { name: "Validation", level: "Haut", values: [80, 25, 20, 50, 25, 40, null, 35], cap: 25 },
-  { name: "Code", level: "Bas", values: [95, 85, 90, 75, 70, 90, null, 90], cap: 90 },
-  { name: "Tests", level: "Bas", values: [90, 65, 95, 60, 65, 80, null, 85], cap: 80 },
-  { name: "CI/CD", level: "Bas", values: [0, 55, 0, 40, 0, 0, null, 20], cap: 60 },
-  { name: "Rédaction", level: "Bas", values: [10, 55, 78, 50, 75, 70, null, 80], cap: 60 },
-  { name: "Débogage", level: "Bas", values: [85, 75, 30, 60, 35, 85, null, 70], cap: 60 },
+  { name: "Idéation", level: "Haut", values: [15, 15, 28, 20, 10, 10, 30, 45], cap: 30 },
+  { name: "Conception", level: "Haut", values: [65, 25, 40, 35, 20, 25, 70, 45], cap: 30 },
+  { name: "Spécification", level: "Haut", values: [45, 30, 35, 40, 20, 30, 45, 70], cap: 30 },
+  { name: "Algorithmique", level: "Haut", values: [65, 15, 5, 50, 25, 20, 85, 50], cap: 25 },
+  { name: "Validation", level: "Haut", values: [80, 25, 20, 50, 25, 40, 60, 35], cap: 25 },
+  { name: "Code", level: "Bas", values: [95, 85, 90, 75, 70, 90, 95, 90], cap: 90 },
+  { name: "Tests", level: "Bas", values: [90, 65, 95, 60, 65, 80, 95, 85], cap: 80 },
+  { name: "CI/CD", level: "Bas", values: [0, 55, 0, 40, 0, 0, 0, 20], cap: 60 },
+  { name: "Rédaction", level: "Bas", values: [10, 55, 78, 50, 75, 70, 60, 80], cap: 60 },
+  { name: "Débogage", level: "Bas", values: [85, 75, 30, 60, 35, 85, 80, 70], cap: 60 },
 ];
 
 const featureDetails = [
@@ -143,12 +143,12 @@ const featureDetails = [
     name: "Secrets",
     title: "Motifs de mensonges et complots secondaires",
     owner: "Nourane Hammouda",
-    release: "v0.2.0 · intégrée sur develop, tag à créer",
+    release: "v0.2.0 · taguée",
     aiIndex: 4,
     diagram: "../doc/diagrams/f5-classes.svg",
     diagramAlt: "Diagramme de classes F5 : génération, service, API et persistance",
     introduction: "F5 construit des chemins de co-participation entre suspects et les présente comme des complots secondaires, distincts de la résolution du meurtre.",
-    report: "../doc/feature-f5.md",
+    report: "../doc/dossier-lancement.md",
     sections: [
       {
         label: "Données utilisées",
@@ -173,12 +173,12 @@ const featureDetails = [
     name: "Trajectoires",
     title: "Trajectoires et cinématique",
     owner: "Chaïma Mabrouki",
-    release: "v0.2.0 · intégrée sur develop, tag à créer",
+    release: "v0.2.0 · taguée",
     aiIndex: 5,
     diagram: "../doc/diagrams/f6-architecture.svg",
     diagramAlt: "Architecture F6 : analyse des déclarations et du graphe spatial",
     introduction: "F6 vérifie si un suspect avait assez de temps pour rejoindre un lieu depuis sa déclaration précédente.",
-    report: "../doc/features/F6-trajectoires.md",
+    report: "../doc/dossier-lancement.md",
     sections: [
       {
         label: "Données utilisées",
@@ -203,11 +203,12 @@ const featureDetails = [
     name: "Interférences",
     title: "Détection des interférences temporelles",
     owner: "Ornela Mothu",
-    release: "v0.2.0 · intégrée sur develop, tag à créer",
+    release: "v0.2.0 · taguée",
+    aiIndex: 6,
     diagram: "../doc/diagrams/f7-interferences.svg",
     diagramAlt: "Flux F7 : alibis et traces comparés par les relations d’Allen",
     introduction: "F7 signale des incompatibilités possibles entre des alibis et des traces sans décider automatiquement qui ment.",
-    report: "../doc/F7-specification.md",
+    report: "../doc/dossier-lancement.md",
     sections: [
       {
         label: "Relations temporelles",
@@ -232,12 +233,12 @@ const featureDetails = [
     name: "Confrontation",
     title: "Mécanique de confrontation",
     owner: "Zaineb BenMahmoud",
-    release: "v0.2.0 · intégrée sur develop, tag à créer",
+    release: "v0.2.0 · taguée",
     aiIndex: 7,
     diagram: "../doc/diagrams/f8-classes.svg",
     diagramAlt: "Diagramme de classes F8 : moteur de confrontation et adaptateurs",
     introduction: "F8 transforme une preuve présentée à un suspect en réaction, évolution du sang-froid et révélation possible d’un secret secondaire.",
-    report: "../doc/feature-f8.md",
+    report: "../doc/dossier-lancement.md",
     sections: [
       {
         label: "Données et état",
@@ -393,7 +394,7 @@ function renderFeatureDetail(index) {
         <span class="feature-detail-kicker">${feature.code} · ${escapeHtml(feature.name.toLocaleUpperCase("fr"))} / DÉTAIL DE LA FEATURE</span>
         <h3 id="feature-detail-title" tabindex="-1">${escapeHtml(feature.title)}</h3>
         <p>${escapeHtml(feature.introduction)}</p>
-        ${feature.report ? `<a class="feature-report-link" href="${escapeHtml(feature.report)}">Lire la fiche technique complète ↗</a>` : ""}
+        ${feature.report ? `<a class="feature-report-link" href="${escapeHtml(feature.report)}">Lire la fiche dans le dossier ↗</a>` : ""}
       </div>
       <button class="feature-detail-close" type="button" data-action="close-feature-detail" aria-label="Fermer le détail de ${feature.code}">Fermer <span aria-hidden="true">×</span></button>
     </div>
@@ -479,5 +480,5 @@ document.querySelector("#feature-detail").addEventListener("click", (event) => {
 renderRadarChart(
   document.querySelector("#ia-chart"),
   skillAverages,
-  "Moyenne des sept estimations disponibles : part IA estimée par compétence",
+  "Moyenne des huit estimations F1 à F8 : part IA estimée par compétence",
 );

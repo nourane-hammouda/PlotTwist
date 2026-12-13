@@ -29,7 +29,7 @@
         <a href="#features">Fonctionnalités</a>
         <a href="#equipe">Équipe</a>
         <a href="#ia">Contribution IA</a>
-        <a class="nav-document" href="../doc/dossier-lancement.md">Dossier à jour ↗</a>
+        <a class="nav-document" href="#dossier">Télécharger le dossier ↓</a>
       </nav>
     </header>
 
@@ -48,7 +48,7 @@
           </div>
           <div class="hero-meta" id="release">
             <span class="release-pill"><span class="status-dot"></span> DÉVELOPPEMENT <strong>F1–F8</strong></span>
-            <span>v0.1.0 taguée · v0.2.0 non taguée</span>
+            <span>v0.1.0 et v0.2.0 taguées</span>
             <span>Graine de démonstration <strong>#AF42</strong></span>
           </div>
         </div>
@@ -82,8 +82,8 @@
             </p>
             <p>
               La version <strong>v0.1.0</strong> livre les quatre premières
-              fonctionnalités. Les features <strong>F5 à F8</strong> sont
-              intégrées sur <code>develop</code> ; la v0.2.0 n’a pas encore de tag.
+              fonctionnalités. Les features <strong>F5 à F8</strong> forment
+              la version <strong>v0.2.0</strong>, elle aussi taguée.
               La recalibration temporelle et la reconstitution finale restent des
               objectifs futurs.
             </p>
@@ -104,7 +104,7 @@
             <div>
               <h2>Huit features.<br /><em>Une enquête en construction.</em></h2>
             </div>
-            <p>Les cartes décrivent le comportement présent dans le dépôt. La v0.1.0 est taguée ; F5 à F8 sont intégrées sur <code>develop</code> mais ne sont pas encore publiées sous un tag v0.2.0.</p>
+            <p>Les cartes décrivent le comportement présent dans le dépôt. La v0.1.0 (F1 à F4) et la v0.2.0 (F5 à F8) sont taguées.</p>
           </div>
           <h3 class="feature-release-title">v0.1.0 · release taguée</h3>
           <div class="feature-grid">
@@ -149,7 +149,7 @@
               </div>
             </article>
           </div>
-          <h3 class="feature-release-title">v0.2.0 · intégrée sur develop, tag à créer</h3>
+          <h3 class="feature-release-title">v0.2.0 · taguée</h3>
           <div class="feature-grid">
             <article id="feature-card-f5" class="feature-card feature-f5" data-feature-index="4">
               <div class="feature-topline"><span class="feature-code">05</span><span class="feature-kind">MENSONGES & SECRETS</span></div>
@@ -217,7 +217,7 @@
           <div class="section-kicker">04 / TRANSPARENCE</div>
           <div class="section-heading ai-heading">
             <div><h2>L’IA assiste.<br /><em>L’équipe décide.</em></h2></div>
-            <p>Les estimations couvrent F1 à F8. F7 n’a pas de répartition IA publiée : ses valeurs sont « N/D » et ne sont pas incluses dans les moyennes, calculées sur les sept autres features.</p>
+            <p>Les estimations couvrent F1 à F8. Les moyennes par compétence sont calculées sur les huit features.</p>
           </div>
           <div class="ai-callout">
             <span class="ai-callout-mark">i</span>
@@ -227,7 +227,7 @@
             <div class="average-card">
               <span class="section-kicker">MOYENNE ESTIMÉE · 7 FEATURES</span>
               <strong id="overall-average">—</strong>
-              <span>F1–F6 et F8 · F7 exclue faute d’estimation</span>
+              <span>Moyenne des huit features F1 à F8</span>
             </div>
             <div class="feature-average-list" id="feature-averages" aria-label="Moyenne estimée par feature"></div>
           </div>
@@ -236,7 +236,7 @@
               <div class="card-heading"><div><span class="section-kicker">VUE D’ENSEMBLE</span><h3>Diagramme en araignée</h3></div><span class="chart-scale">ÉCHELLE 0–100 %</span></div>
               <svg id="ia-chart" viewBox="0 0 760 560" role="img" aria-labelledby="chart-title chart-description">
                 <title id="chart-title">Part IA moyenne et plafonds par compétence</title>
-                <desc id="chart-description">Comparaison de la moyenne des sept estimations disponibles avec les plafonds de l’équipe; F7 est exclue faute de données.</desc>
+                <desc id="chart-description">Comparaison de la moyenne des huit estimations F1 à F8 avec les plafonds de l’équipe.</desc>
               </svg>
               <div class="chart-legend"><span><i class="legend-average"></i>Moyenne estimée des 7 features renseignées</span><span><i class="legend-cap"></i>Plafond équipe</span></div>
             </article>
@@ -260,7 +260,7 @@
                 <tbody id="ia-table-body"></tbody>
               </table>
             </div>
-            <p class="table-note">* Moyenne calculée sur F1–F6 et F8. F7 est affichée « N/D » car son rapport ne fournit pas d’estimation de contribution IA par compétence.</p>
+            <p class="table-note">* Moyenne arithmétique non pondérée des huit features F1 à F8.</p>
           </div>
         </div>
       </section>
@@ -269,18 +269,21 @@
         <div class="section-kicker">05 / DOSSIER DE LANCEMENT</div>
         <div class="section-heading">
           <div>
-            <h2>La source<br /><em>à jour.</em></h2>
-            <p>Le Markdown contient la version 1.9, les descriptions F1–F8 et les diagrammes référencés.</p>
+            <h2>Le dossier<br /><em>à télécharger.</em></h2>
+            <p>Version 1.9 : fiches techniques F1 à F8, diagrammes et estimations IA. Le PDF est généré depuis la source Markdown.</p>
           </div>
-          <a class="button button-dark" href="../doc/dossier-lancement.md">Ouvrir le dossier Markdown ↗</a>
+          <div class="download-actions">
+            <a class="button button-dark" href="../doc/dossier-lancement.pdf" download="PlotTwist-dossier-lancement-v1.9.pdf">Télécharger le PDF ↓</a>
+            <a class="button button-dark" href="../doc/dossier-lancement.md" download="PlotTwist-dossier-lancement-v1.9.md">Télécharger le Markdown ↓</a>
+          </div>
         </div>
-        <p class="pdf-fallback">Le PDF existant est une ancienne version (1.8). Il reste disponible <a href="../doc/dossier-lancement.pdf" target="_blank" rel="noreferrer">en archive</a> ; le contenu actuel est dans la source Markdown ci-dessus.</p>
+        <p class="pdf-fallback">Vous pouvez aussi <a href="../doc/dossier-lancement.pdf" target="_blank" rel="noreferrer">lire le PDF dans le navigateur</a> ou <a href="../doc/dossier-lancement.md" target="_blank" rel="noreferrer">ouvrir la source Markdown</a>.</p>
       </section>
     </main>
 
     <footer class="site-footer">
       <a class="brand" href="#accueil"><span class="brand-mark" aria-hidden="true">P<span>.</span></span><span class="brand-word">PLOT<span>TWIST</span></span></a>
-      <span>DOSSIER DE LANCEMENT · F1–F8 · v0.2.0 NON TAGUÉE</span>
+      <span>DOSSIER DE LANCEMENT · F1–F8 · v0.2.0</span>
       <a href="#accueil">Retour en haut ↑</a>
     </footer>
     <noscript><p class="noscript-note">Activez JavaScript pour afficher le graphique et le tableau des estimations IA.</p></noscript>

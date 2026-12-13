@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="180mm" height="86.54mm" viewBox="0 0 1040 500" role="img" aria-labelledby="title desc">
-  <title id="title">Plafonds d’équipe et moyenne IA de F1–F6 et F8 par compétence</title>
-  <desc id="desc">Moyennes des sept estimations disponibles, F7 exclue faute de données : idéation 20,4 %, conception 36,4 %, spécification 38,6 %, algorithmique 32,9 %, validation 39,3 %, code 85 %, tests 77,1 %, CI/CD 16,4 %, rédaction 59,7 %, débogage 62,9 %. Les plafonds restent : 30 %, 30 %, 30 %, 25 %, 25 %, 90 %, 80 %, 60 %, 60 % et 60 %.</desc>
+  <title id="title">Plafonds d’équipe et moyenne IA de F1 à F8 par compétence</title>
+  <desc id="desc">Moyennes des huit estimations F1 à F8 : idéation 21,6 %, conception 40,6 %, spécification 39,4 %, algorithmique 39,4 %, validation 41,9 %, code 86,3 %, tests 79,4 %, CI/CD 14,4 %, rédaction 59,8 %, débogage 65 %. Les plafonds restent : 30 %, 30 %, 30 %, 25 %, 25 %, 90 %, 80 %, 60 %, 60 % et 60 %.</desc>
   <style>
     text { font-family: Inter, "Helvetica Neue", Arial, sans-serif; fill: #252a3b; }
     .title { font-size: 23px; font-weight: 700; }
@@ -41,8 +41,8 @@
   <line x1="180" y1="245" x2="18" y2="192" class="axis"/>
   <line x1="180" y1="67" x2="180" y2="423" class="split"/>
 
-  <polygon points="150,203.6 131.4,229.1 129,245 139.5,258.2 155,279.5 270,369.2 309.6,287.4 282,245 277.2,213.2 240,162.2" class="goal"/>
-  <polygon points="159.6,216.8 121.1,225.7 114.4,245 126.8,262.4 140.7,299.2 264.9,362.2 305,285.9 207.9,245 276.7,213.4 242.9,158.3" class="actual"/>
+  <polygon points="150.0,203.6 270.0,120.8 309.6,202.6 282.0,245.0 277.2,276.8 240.0,327.8 155.0,279.5 139.5,258.2 129.0,245.0 131.4,229.1" class="goal"/>
+  <polygon points="158.4,215.2 266.2,126.0 308.6,202.9 204.4,245.0 276.8,276.7 245.0,334.7 138.1,302.8 116.2,265.9 113.1,245.0 114.2,223.5" class="actual"/>
 
   <text x="164" y="78" class="tick">100</text>
   <text x="164" y="112" class="tick">80</text>
@@ -61,15 +61,15 @@
   <text x="6" y="250" class="label">Spécification</text>
   <text x="16" y="176" class="label">Conception</text>
 
-  <rect x="565" y="105" width="430" height="276" rx="18" fill="#ffffff" stroke="#e3e5ec" stroke-width="2"/>
+  <rect x="565" y="105" width="430" height="314" rx="18" fill="#ffffff" stroke="#e3e5ec" stroke-width="2"/>
   <line x1="600" y1="146" x2="620" y2="146" stroke="#6550d9" stroke-width="4" stroke-dasharray="7 5"/>
-  <text x="632" y="152" class="detail">Plafond IA par compétence (Code : 90 %)</text>
+  <text x="632" y="152" class="detail">Plafond IA par compétence</text>
   <line x1="600" y1="180" x2="620" y2="180" stroke="#239d70" stroke-width="4"/>
-  <text x="632" y="186" class="detail">Moyenne des 7 estimations disponibles</text>
-  <text x="600" y="230" class="detail">Haut niveau : 33,5 % · plafond moyen 28 %</text>
-  <text x="600" y="264" class="detail">Bas niveau : 60,2 % · plafond moyen 70 %</text>
-  <text x="600" y="312" class="detail">Moyenne globale : 46,9 % · F7 : N/D</text>
-  <text x="600" y="336" class="detail">Idéation 20,4 · conception 36,4 · spécification 38,6 %</text>
-  <text x="600" y="360" class="detail">Algorithmique 32,9 · validation 39,3 · code 85 %</text>
-  <text x="600" y="384" class="detail">Tests 77,1 · CI/CD 16,4 · rédaction 59,7 · débogage 62,9 %</text>
+  <text x="632" y="186" class="detail">Moyenne des 8 features (F1 à F8)</text>
+  <text x="600" y="230" class="detail">Haut niveau : 36,6 % · plafond moyen 28 %</text>
+  <text x="600" y="264" class="detail">Bas niveau : 61,0 % · plafond moyen 70 %</text>
+  <text x="600" y="298" class="detail">Moyenne globale : 48,8 %</text>
+  <text x="600" y="332" class="detail">Idéation 21,6 · conception 40,6 · spécification 39,4 %</text>
+  <text x="600" y="366" class="detail">Algorithmique 39,4 · validation 41,9 · code 86,3 %</text>
+  <text x="600" y="400" class="detail">Tests 79,4 · CI/CD 14,4 · rédaction 59,8 · débogage 65 %</text>
 </svg>

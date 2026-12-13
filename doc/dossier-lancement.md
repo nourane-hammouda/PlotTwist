@@ -1,13 +1,13 @@
 ---
 title: "PlotTwist"
-subtitle: "Dossier de lancement — Rendu R1"
+subtitle: "Dossier de lancement — Rendu R3"
 author: "Nourane Hammouda · Chaïma Mabrouki · Ornela Mothu · Zaineb BenMahmoud"
-date: 11 décembre 2026
+date: 15 décembre 2026
 lang: fr
 ---
 
 **Formation :** Master 1 MIAGE Apprentissage · année universitaire 2026–2027  
-**Version du document :** 1.9 · **État du projet :** v0.1.0 taguée ; F1 à F8 intégrées sur `develop`, v0.2.0 non taguée
+**Version du document :** 1.9 · **État du projet :** v0.1.0 taguée (F1 à F4) ; v0.2.0 taguée (F5 à F8)
 **Dépôt principal :** <https://github.com/nourane-hammouda/PlotTwist>  
 **Page de projet :** <https://nourane-hammouda.github.io/PlotTwist/site/>
 
@@ -72,16 +72,15 @@ Le plan attribue **une feature nominative par membre et par livraison** (soit 4 
 | Version cible | Nourane Hammouda *(Récits & Relations)* | Chaïma Mabrouki *(Espace & Cinématique)* | Ornela Mothu *(Preuves & Conflits)* | Zaineb BenMahmoud *(Magnétoscope & Verdict)* |
 |---|---|---|---|---|
 | **v0.1.0 · taguée** | **F1 · Profils et récits** : Déclarations subjectives et multigraphe de co-participation. | **F2 · Plan des lieux** : Pièces, passages, distances directes et connexité. | **F3 · Traces matérielles** : Indices horodatés, source, fait lié et lieu facultatif. | **F4 · Conflits et verdict** : Incompatibilités de la fixture et comparaison d’une accusation à la vérité terrain. |
-| **v0.2.0 · intégrée sur `develop`, tag à créer** | **F5 · Motifs et complots secondaires** : Chemins de co-participation calculés par BFS ; textes narratifs encore déterministes et prédéfinis. *[F1]* | **F6 · Trajectoires** : Dijkstra sur le plan F2 et comparaison du temps de marche aux alibis F4. *[F2, F4]* | **F7 · Interférences** : Relations d’Allen sur les récits F1 admissibles et les traces F3 ; une durée absente vaut 15 minutes. *[F1, F3]* | **F8 · Confrontation** : Réaction à une trace et révélation possible d’un complot F5 ; profils et preuves restent en fixture. *[F3, F4, F5]* |
+| **v0.2.0 · taguée** | **F5 · Motifs et complots secondaires** : Chemins de co-participation calculés par BFS ; textes narratifs encore déterministes et prédéfinis. *[F1]* | **F6 · Trajectoires** : Dijkstra sur le plan F2 et comparaison du temps de marche aux alibis F4. *[F2, F4]* | **F7 · Interférences** : Relations d’Allen sur les récits F1 admissibles et les traces F3 ; une durée absente vaut 15 minutes. *[F1, F3]* | **F8 · Confrontation** : Réaction à une trace et révélation possible d’un complot F5 ; profils et preuves restent en fixture. *[F3, F4, F5]* |
 | **v1.0.0 · objectif ultérieur** | **F9 · Plot Twist narratif** : Catalogue de twists et réécriture sous invariant de résolubilité. *[à spécifier]* | **F10 · Recalibration spatio-temporelle** : Glissement de la chronologie et convergence vers le lieu fatal. *[à spécifier]* | **F11 · Preuve pivot** : Indice révélant le décalage temporel. *[à spécifier]* | **F12 · Reconstitution et score** : Rejeu de la vérité objective et score. *[à spécifier]* |
 :::
 
 Les fiches techniques détaillées de F1 à F7, avec leurs diagrammes, sont
 intégrées à ce dossier ; F8 y figure sous forme de fiche synthétique.
 
-La v0.1.0 est la dernière version taguée. Les fonctionnalités F5 à F8 sont
-intégrées sur `develop`, mais la v0.2.0 n’est pas encore identifiée par un tag
-de release. La recalibration temporelle, le Plot Twist et le rejeu animé
+La v0.1.0 (F1 à F4) et la v0.2.0 (F5 à F8) sont identifiées par un tag de
+release. La recalibration temporelle, le Plot Twist et le rejeu animé
 complet restent dans la feuille de route et ne doivent pas être présentés
 comme livrés. Les tests de déterminisme s’appliquent aux composants qui les
 vérifient explicitement ; ils ne certifient pas encore la résolubilité globale
@@ -507,10 +506,10 @@ La moyenne non pondérée est de 48 %. L’autrice déclare prévoir pour F8 de 
 
 **Cohérence des migrations et des dépendances.** Les versions Flyway sont uniques : V7 crée les tables F5, V8 ajoute les champs facultatifs F1 et V9 ajoute les deux déclarations de démonstration F6. F6, F7 et F8 ne créent pas de table propre. F7 dérive ses alibis des événements F1 de type `LOCATION` ou `ALIBI`, avec participant unique et lieu renseigné, et compare ces intervalles aux traces F3. F8 conserve ses profils, versions de repli et preuves en fixture, mais récupère ses secrets dans les complots F5; seuls les trois profils F8 déjà définis sont confrontables. Ces frontières sont détaillées dans les fiches suivantes. Les valeurs d’IA et les validations indiquées dans les rapports individuels sont des déclarations propres à chaque feature, pas une mesure consolidée des huit features.
 
-# Fiches techniques des features v0.2.0 sur `develop`
+# Fiches techniques des features v0.2.0
 
-Les quatre features suivantes sont présentes dans le code intégré sur `develop`.
-Elles ne sont pas encore couvertes par un tag v0.2.0. Les fiches F5, F6 et F7
+Les quatre features suivantes forment la livraison v0.2.0, identifiée par le
+tag `v0.2.0`. Les fiches F5, F6 et F7
 suivent le même plan en dix rubriques que les fiches F1 à F4 et décrivent le
 comportement effectif du code ; F8 est présentée sous forme de fiche synthétique.
 
@@ -780,7 +779,7 @@ La moyenne est de 45 %. Trois compétences dépassent le plafond : la validation
 ::: {.feature-sheet}
 ## F7 — Détection des interférences temporelles
 
-**Version :** v0.2.0 · **Responsable :** Ornela Mothu · **Moyenne IA déclarée :** non disponible.
+**Version :** v0.2.0 · **Responsable :** Ornela Mothu · **Moyenne IA déclarée :** 62 %.
 
 ### 1. Objectif et valeur métier
 
@@ -878,7 +877,25 @@ Limites : la durée par défaut de 15 minutes et la tolérance de ±1 minute son
 
 ### 10. Usage de l’IA et compétences
 
-Aucune estimation par compétence n’a été fournie pour F7. Ses valeurs sont indiquées **N/D** dans l’annexe et exclues des moyennes de l’équipe. La spécification métier (relations d’Allen, définition de la solitude, hypothèses de durée et de tolérance) est reprise dans les rubriques 3 et 4 ; le raccordement aux récits F1 en applique les règles. La responsable pourra compléter cette rubrique avec ses propres estimations.
+La responsable a fourni l’estimation ci-dessous. La spécification métier (relations d’Allen, définition de la solitude, hypothèses de durée et de tolérance) est décrite aux rubriques 3 et 4, et le raccordement aux récits F1 en applique les règles. Aucun travail CI/CD propre à F7 n’a été nécessaire.
+
+![Araignée IA F7 — contribution estimée et plafonds communs](diagrams/part-ia-f7.svg){.feature-radar}
+
+| Compétence | Plafond | Part IA F7 | Part humaine | Écart (pts) | Situation |
+|---|---:|---:|---:|---:|---|
+| Idéation | 30 % | 30 % | 70 % | 0 | Au plafond |
+| Conception | 30 % | 70 % | 30 % | +40 | Dépasse |
+| Spécification | 30 % | 45 % | 55 % | +15 | Dépasse |
+| Algorithmique | 25 % | 85 % | 15 % | +60 | Dépasse |
+| Validation | 25 % | 60 % | 40 % | +35 | Dépasse |
+| Code | 90 % | 95 % | 5 % | +5 | Dépasse |
+| Tests | 80 % | 95 % | 5 % | +15 | Dépasse |
+| CI/CD | 60 % | 0 % | 100 % | −60 | Sous le plafond |
+| Rédaction | 60 % | 60 % | 40 % | 0 | Au plafond |
+| Débogage | 60 % | 80 % | 20 % | +20 | Dépasse |
+| **Moyenne non pondérée** | **49 %** | **62 %** | **38 %** | **+13** | |
+
+La moyenne non pondérée est de 62 % (58 % pour les compétences de haut niveau, 66 % pour celles de bas niveau). Sept compétences dépassent leur plafond, surtout l’algorithmique (+60 points), la conception (+40) et la validation (+35) : ces dépassements sont déclarés tels quels et doivent être justifiés par la responsable.
 :::
 
 ::: {.feature-sheet .feature-sheet-last}
@@ -960,30 +977,28 @@ $$\text{Humain (spécification \& invariants)} \longrightarrow \text{IA (assista
 # Annexe — Estimations IA des features F1 à F8 {#annexe-part-ia}
 
 Les pourcentages par feature sont des estimations déclaratives issues des tableaux
-F1 à F6 du dossier et du rapport individuel F8. Aucune estimation par
-compétence n’est fournie pour F7 : ses cellules sont indiquées **N/D** et sont
-exclues des moyennes. Chaque moyenne par compétence porte donc sur les sept
-estimations disponibles (F1–F6 et F8), sans pondération par le temps passé.
+F1 à F7 du dossier et du rapport individuel F8. Chaque moyenne par
+compétence porte sur les huit estimations (F1 à F8), sans pondération par le
+temps passé.
 
 Les moyennes par feature sont : F1 **55 %**, F2 **44,5 %**, F3 **42,1 %**,
 F4 **48 %**, F5 **34,5 %** (arrondie à 35 % dans son rapport), F6 **45 %**,
-F7 **N/D** et F8 **59 %**. La moyenne globale des valeurs disponibles est
-**46,9 %**. Les plafonds restent les limites fixées par l’équipe et sont
+F7 **62 %** et F8 **59 %**. La moyenne globale est **48,8 %**. Les plafonds restent les limites fixées par l’équipe et sont
 présentés séparément.
 
-![Diagramme en araignée des dix compétences : moyenne des estimations disponibles F1–F6 et F8, F7 non disponible, et plafonds fixés par l’équipe](diagrams/part-ia.svg)
+![Diagramme en araignée des dix compétences : moyenne des estimations F1 à F8 et plafonds fixés par l’équipe](diagrams/part-ia.svg)
 
 ::: {.ia-table}
-| Compétence | Niveau | F1 | F2 | F3 | F4 | F5 | F6 | F7 | F8 | Moyenne (7 features) | Plafond |
+| Compétence | Niveau | F1 | F2 | F3 | F4 | F5 | F6 | F7 | F8 | Moyenne (8 features) | Plafond |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Idéation | Haut | 15 % | 15 % | 28 % | 20 % | 10 % | 10 % | N/D | 45 % | **20,4 %** | **30 %** |
-| Conception | Haut | 65 % | 25 % | 40 % | 35 % | 20 % | 25 % | N/D | 45 % | **36,4 %** | **30 %** |
-| Spécification | Haut | 45 % | 30 % | 35 % | 40 % | 20 % | 30 % | N/D | 70 % | **38,6 %** | **30 %** |
-| Algorithmique | Haut | 65 % | 15 % | 5 % | 50 % | 25 % | 20 % | N/D | 50 % | **32,9 %** | **25 %** |
-| Validation | Haut | 80 % | 25 % | 20 % | 50 % | 25 % | 40 % | N/D | 35 % | **39,3 %** | **25 %** |
-| Code | Bas | 95 % | 85 % | 90 % | 75 % | 70 % | 90 % | N/D | 90 % | **85,0 %** | **90 %** |
-| Tests | Bas | 90 % | 65 % | 95 % | 60 % | 65 % | 80 % | N/D | 85 % | **77,1 %** | **80 %** |
-| CI/CD | Bas | 0 % | 55 % | 0 % | 40 % | 0 % | 0 % | N/D | 20 % | **16,4 %** | **60 %** |
-| Rédaction | Bas | 10 % | 55 % | 78 % | 50 % | 75 % | 70 % | N/D | 80 % | **59,7 %** | **60 %** |
-| Débogage | Bas | 85 % | 75 % | 30 % | 60 % | 35 % | 85 % | N/D | 70 % | **62,9 %** | **60 %** |
+| Idéation | Haut | 15 % | 15 % | 28 % | 20 % | 10 % | 10 % | 30 % | 45 % | **21,6 %** | **30 %** |
+| Conception | Haut | 65 % | 25 % | 40 % | 35 % | 20 % | 25 % | 70 % | 45 % | **40,6 %** | **30 %** |
+| Spécification | Haut | 45 % | 30 % | 35 % | 40 % | 20 % | 30 % | 45 % | 70 % | **39,4 %** | **30 %** |
+| Algorithmique | Haut | 65 % | 15 % | 5 % | 50 % | 25 % | 20 % | 85 % | 50 % | **39,4 %** | **25 %** |
+| Validation | Haut | 80 % | 25 % | 20 % | 50 % | 25 % | 40 % | 60 % | 35 % | **41,9 %** | **25 %** |
+| Code | Bas | 95 % | 85 % | 90 % | 75 % | 70 % | 90 % | 95 % | 90 % | **86,3 %** | **90 %** |
+| Tests | Bas | 90 % | 65 % | 95 % | 60 % | 65 % | 80 % | 95 % | 85 % | **79,4 %** | **80 %** |
+| CI/CD | Bas | 0 % | 55 % | 0 % | 40 % | 0 % | 0 % | 0 % | 20 % | **14,4 %** | **60 %** |
+| Rédaction | Bas | 10 % | 55 % | 78 % | 50 % | 75 % | 70 % | 60 % | 80 % | **59,8 %** | **60 %** |
+| Débogage | Bas | 85 % | 75 % | 30 % | 60 % | 35 % | 85 % | 80 % | 70 % | **65,0 %** | **60 %** |
 :::

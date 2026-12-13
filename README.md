@@ -1,8 +1,8 @@
 # PlotTwist
 
 [![Site F1–F8](https://img.shields.io/badge/site-F1--F8-2f81f7?style=flat-square)](https://nourane-hammouda.github.io/PlotTwist/site/)
-[![Livraison v0.1.0](https://img.shields.io/badge/livraison-v0.1.0-2da44e?style=flat-square)](https://github.com/nourane-hammouda/PlotTwist/tree/v0.1.0)
-[![Tag v0.1.0](https://img.shields.io/badge/tag-v0.1.0-8250df?style=flat-square)](https://github.com/nourane-hammouda/PlotTwist/tree/v0.1.0)
+[![Livraison v0.2.0](https://img.shields.io/badge/livraison-v0.2.0-2da44e?style=flat-square)](https://github.com/nourane-hammouda/PlotTwist/tree/v0.2.0)
+[![Tag v0.2.0](https://img.shields.io/badge/tag-v0.2.0-8250df?style=flat-square)](https://github.com/nourane-hammouda/PlotTwist/tree/v0.2.0)
 [![Licence à définir](https://img.shields.io/badge/licence-%C3%A0_d%C3%A9finir-lightgrey?style=flat-square)](#licence)
 
 Application d’enquête policière interactive, avec une génération procédurale
@@ -10,9 +10,8 @@ complète comme objectif du projet.
 
 Projet de **Master 1 MIAGE Apprentissage**. La livraison **v0.1.0** est identifiée par le tag Git [`v0.1.0`](https://github.com/nourane-hammouda/PlotTwist/tree/v0.1.0), posé sur `main`.
 
-Les fonctionnalités F5 à F8 sont intégrées sur la branche `develop` ; elles ne
-sont pas encore publiées sous un tag v0.2.0. Les badges ci-dessus désignent donc
-la dernière release taguée, pas l’état de `develop`.
+Les fonctionnalités F5 à F8 forment la livraison **v0.2.0**, identifiée par le
+tag Git [`v0.2.0`](https://github.com/nourane-hammouda/PlotTwist/tree/v0.2.0).
 
 ## Dossier de lancement
 
@@ -50,7 +49,7 @@ L’objectif est de produire des enquêtes **cohérentes et résolubles**, et no
 
 La graine de démonstration `#AF42` permet de retrouver les données de l’enquête.
 
-### Fonctionnalités intégrées sur `develop` — v0.2.0 non taguée
+### Fonctionnalités v0.2.0 — taguée
 
 | Feature | Fonctionnalité |
 |---|---|
@@ -174,7 +173,7 @@ génération d’enquête et la reconstitution globale restent à compléter.
 |---|---|
 | **v0.0** | Socle technique commun, préalable aux features et hors quota des 12 |
 | **v0.1.0 — livrée** | F1 Récits, F2 Lieux, F3 Traces et F4 Verdict |
-| **v0.2.0 — intégrée sur `develop`, non taguée** | F5 complots secondaires, F6 trajectoires, F7 interférences et F8 confrontation |
+| **v0.2.0 — taguée** | F5 complots secondaires, F6 trajectoires, F7 interférences et F8 confrontation |
 | **v1.0.0 — objectif ultérieur** | Plot Twist temporel, vérification de résolubilité, reconstitution de la vérité et score |
 
 Chaque version planifie quatre features attribuées nominativement et intégrées

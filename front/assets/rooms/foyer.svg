@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Le foyer</title>
+  <desc id="desc">Foyer du public : lustre, banquettes de velours, colonnes dorées et double porte vers la salle et la scène.</desc>
+  <defs>
+    <linearGradient id="walls" x2="0" y2="1"><stop stop-color="#4a2f3d"/><stop offset="1" stop-color="#7d5047"/></linearGradient>
+    <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#b48a62"/><stop offset="1" stop-color="#4a3437"/></linearGradient>
+    <linearGradient id="door" x2="1"><stop stop-color="#efc47e"/><stop offset="1" stop-color="#9c5d4f"/></linearGradient>
+    <linearGradient id="gold" x2="1"><stop stop-color="#c99a56"/><stop offset=".5" stop-color="#f3d08f"/><stop offset="1" stop-color="#a8773f"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff1bb" stop-opacity=".85"/><stop offset="1" stop-color="#ffd982" stop-opacity="0"/></radialGradient>
+    <pattern id="tiles" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 1H80M40 1V40" fill="none" stroke="#3a2a2e" stroke-opacity=".4" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="960" height="540" fill="#2b1f28"/>
+  <path d="M0 0H960V340H0Z" fill="url(#walls)"/>
+  <circle cx="480" cy="92" r="190" fill="url(#glow)"/>
+  <path d="M480 0V46" stroke="#c99a56" stroke-width="4"/>
+  <path d="M410 70Q480 120 550 70" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M430 84Q480 128 530 84" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+  <g fill="#fff3c4"><circle cx="410" cy="70" r="9"/><circle cx="550" cy="70" r="9"/><circle cx="430" cy="86" r="7"/><circle cx="530" cy="86" r="7"/><circle cx="480" cy="112" r="10"/></g>
+  <rect x="120" y="70" width="44" height="270" fill="url(#gold)"/>
+  <rect x="796" y="70" width="44" height="270" fill="url(#gold)"/>
+  <rect x="108" y="58" width="68" height="18" rx="4" fill="#d8ad6b"/>
+  <rect x="784" y="58" width="68" height="18" rx="4" fill="#d8ad6b"/>
+  <path d="M360 150H600V340H360Z" fill="#2a1d25" stroke="#d1a96d" stroke-width="7"/>
+  <path d="M376 166H476V340H376Z M484 166H584V340H484Z" fill="url(#door)"/>
+  <circle cx="466" cy="256" r="7" fill="#f7d88e"/><circle cx="494" cy="256" r="7" fill="#f7d88e"/>
+  <rect x="400" y="120" width="160" height="22" rx="6" fill="#2a1d25" stroke="#d1a96d" stroke-width="3"/>
+  <text x="480" y="136" fill="#f3d08f" font-family="Georgia, serif" font-size="14" text-anchor="middle" letter-spacing="3">SALLE · SCÈNE</text>
+  <path d="M0 340H960V540H0Z" fill="url(#floor)"/>
+  <path d="M0 340H960V540H0Z" fill="url(#tiles)"/>
+  <path d="M300 540L380 340H580L660 540Z" fill="#8e2f3f" opacity=".85"/>
+  <g fill="#7a2638" stroke="#4a1a26" stroke-width="3">
+    <rect x="190" y="366" width="140" height="44" rx="16"/>
+    <rect x="630" y="366" width="140" height="44" rx="16"/>
+  </g>
+  <g fill="#9b3448"><rect x="198" y="336" width="124" height="36" rx="14"/><rect x="638" y="336" width="124" height="36" rx="14"/></g>
+</svg>

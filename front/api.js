@@ -18,6 +18,10 @@ const initialState = {
   accusation: null,
   f4Accusation: null,
   f6Answers: {},
+  planMode: "trajectory",
+  lockedDoorPuzzleId: null,
+  lockedDoorClosed: [],
+  lockedDoorAnswer: [],
 };
 
 function readState() {

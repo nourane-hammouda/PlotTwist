@@ -27,12 +27,16 @@ class PlaceFlywayIntegrationTest {
     private DoorwayRepository doorwayRepository;
 
     @Test
-    void migrationChargeLesQuatrePiecesEtLesQuatrePassages() {
-        assertThat(placeRepository.count()).isEqualTo(4);
-        assertThat(doorwayRepository.count()).isEqualTo(4);
+    void migrationsChargentLesCinqPiecesEtLesCinqPassages() {
+        assertThat(placeRepository.count()).isEqualTo(5);
+        assertThat(doorwayRepository.count()).isEqualTo(5);
 
         PlaceEntity scene = placeRepository.findById("r1").orElseThrow();
         assertThat(scene.getName()).isEqualTo("La scène");
+
+        PlaceEntity foyer = placeRepository.findById("r5").orElseThrow();
+        assertThat(foyer.getName()).isEqualTo("Le foyer");
+        assertThat(foyer.getFloor()).isZero();
 
         assertThat(placeRepository.findById("cave")).isEmpty();
     }

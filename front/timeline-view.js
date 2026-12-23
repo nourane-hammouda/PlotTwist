@@ -1,4 +1,5 @@
 import { investigation as data } from "./data.js?v=f6-game-5";
+import { doorwayKey, renderLockedDoorPanel } from "./locked-door-view.js?v=f2-locked-door-3";
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -21,6 +22,7 @@ function roomImagePath(room) {
   if (/coulisse|backstage/.test(description)) return "./assets/rooms/backstage.svg";
   if (/loge|dressing|mirror/.test(description)) return "./assets/rooms/dressing-room.svg";
   if (/régie|regie|control/.test(description)) return "./assets/rooms/control-room.svg";
+  if (/foyer|lobby/.test(description)) return "./assets/rooms/foyer.svg";
   return "./assets/rooms/dressing-room.svg";
 }
 
@@ -28,7 +30,36 @@ function routeEdgeKey(fromId, toId) {
   return [fromId, toId].sort().join("::");
 }
 
-function renderPlan(topology, selectedRoomId, activeFloor, compact, routePlaceIds = []) {
+// Ordonne les pièces d'un même étage pour que deux pièces reliées soient voisines :
+// sinon un passage horizontal traverse la carte d'une pièce intermédiaire.
+function orderAlongPassages(floorNodes, edges) {
+  const ids = new Set(floorNodes.map((node) => node.id));
+  const neighbours = new Map(floorNodes.map((node) => [node.id, []]));
+  edges.forEach((edge) => {
+    if (ids.has(edge.fromId) && ids.has(edge.toId)) {
+      neighbours.get(edge.fromId).push(edge.toId);
+      neighbours.get(edge.toId).push(edge.fromId);
+    }
+  });
+  const byId = new Map(floorNodes.map((node) => [node.id, node]));
+  const remaining = [...floorNodes];
+  const ordered = [];
+  while (remaining.length) {
+    let current = remaining.reduce((best, node) =>
+      neighbours.get(node.id).length < neighbours.get(best.id).length ? node : best);
+    while (current) {
+      ordered.push(current);
+      remaining.splice(remaining.indexOf(current), 1);
+      current = neighbours.get(current.id)
+        .map((id) => byId.get(id))
+        .filter((node) => remaining.includes(node))
+        .sort((a, b) => a.name.localeCompare(b.name, "fr"))[0];
+    }
+  }
+  return ordered;
+}
+
+function renderPlan(topology,selectedRoomId, activeFloor, compact, routePlaceIds = [], lockOverlay = null) {
   const width = compact ? 520 : 1120;
   const rowHeight = 184;
   const roomWidth = compact ? 160 : 214;
@@ -41,7 +72,7 @@ function renderPlan(topology, selectedRoomId, activeFloor, compact, routePlaceId
   const routeStops = new Set(routePlaceIds);
 
   floors.forEach((floor, floorIndex) => {
-    const floorNodes = nodes.filter((node) => Number(node.floor) === floor);
+    const floorNodes = orderAlongPassages(nodes.filter((node) => Number(node.floor) === floor), topology.edges);
     const y = 108 + floorIndex * rowHeight;
     floorNodes.forEach((node, nodeIndex) => {
       positions.set(node.id, {
@@ -65,6 +96,11 @@ function renderPlan(topology, selectedRoomId, activeFloor, compact, routePlaceId
     </g>`;
   }).join("");
 
+  const crossFloorEdges = topology.edges
+    .filter((edge) => positions.has(edge.fromId) && positions.has(edge.toId)
+      && positions.get(edge.fromId).y !== positions.get(edge.toId).y)
+    .sort((a, b) => (positions.get(a.fromId).x + positions.get(a.toId).x) - (positions.get(b.fromId).x + positions.get(b.toId).x));
+
   const edges = topology.edges.map((edge) => {
     const from = positions.get(edge.fromId);
     const to = positions.get(edge.toId);
@@ -75,15 +111,23 @@ function renderPlan(topology, selectedRoomId, activeFloor, compact, routePlaceId
       && Number(fromNode?.floor) !== Number(activeFloor)
       && Number(toNode?.floor) !== Number(activeFloor);
     const isRoute = routeEdges.has(routeEdgeKey(edge.fromId, edge.toId));
-    const bendX = (from.x + to.x) / 2;
+    const isLocked = lockOverlay?.closedKeys.has(doorwayKey(edge.fromId, edge.toId)) ?? false;
+    const isCritical = !isLocked && (lockOverlay?.criticalKeys.has(doorwayKey(edge.fromId, edge.toId)) ?? false);
+    // Passage entre étages : on sort verticalement de la pièce et on longe l'espace entre
+    // les deux bandes, pour ne jamais traverser la carte d'une autre pièce.
+    // Chaque passage est légèrement décalé pour que deux tracés ne se superposent pas.
+    const crossIndex = crossFloorEdges.indexOf(edge);
+    const offset = crossIndex < 0 ? 0 : (crossIndex - (crossFloorEdges.length - 1) / 2) * 22;
+    const midX = (from.x + to.x) / 2 + offset;
+    const midY = (from.y + to.y) / 2 + offset;
     const path = from.y === to.y
       ? `M ${from.x} ${from.y} H ${to.x}`
-      : `M ${from.x} ${from.y} H ${bendX} V ${to.y} H ${to.x}`;
+      : `M ${from.x + offset} ${from.y} V ${midY} H ${to.x + offset} V ${to.y}`;
     const distance = Number(edge.distanceMetres);
-    const label = Number.isFinite(distance) ? `${distance.toFixed(1)} m` : "? m";
-    const labelX = from.y === to.y ? bendX : bendX + 25;
-    const labelY = (from.y + to.y) / 2;
-    return `<g class="plan-passage ${muted ? "is-muted" : ""} ${isRoute ? "is-route" : ""}">
+    const label = isLocked ? "fermé" : Number.isFinite(distance) ? `${distance.toFixed(1)} m` : "? m";
+    const labelX = midX;
+    const labelY = from.y === to.y ? from.y : midY;
+    return `<g class="plan-passage ${muted ? "is-muted" : ""} ${isRoute && !lockOverlay ? "is-route" : ""} ${isLocked ? "is-locked" : ""} ${isCritical ? "is-critical" : ""}">
       <path d="${path}" />
       <rect x="${labelX - 31}" y="${labelY - 12}" width="62" height="24" rx="9" />
       <text x="${labelX}" y="${labelY + 4}" text-anchor="middle">${label}</text>
@@ -94,11 +138,13 @@ function renderPlan(topology, selectedRoomId, activeFloor, compact, routePlaceId
     const { x, y } = positions.get(node.id);
     const selected = node.id === selectedRoomId;
     const muted = activeFloor !== "all" && Number(activeFloor) !== Number(node.floor);
+    const unreachable = lockOverlay?.unreachableIds.has(node.id) ?? false;
+    const isCrime = lockOverlay?.crimePlaceId === node.id;
     const name = escapeHtml(node.name);
     const type = escapeHtml(node.type);
     const id = escapeHtml(node.id);
     const roomNumber = String(index + 1).padStart(2, "0");
-    return `<g class="plan-room ${selected ? "is-selected" : ""} ${routeStops.has(node.id) ? "is-route-stop" : ""} ${muted ? "is-muted" : ""}" role="button" tabindex="0" aria-pressed="${selected}" aria-label="Entrer dans ${name}, ${floorLabel(node.floor)}, ${type}" data-action="enter-room" data-id="${id}">
+    return `<g class="plan-room ${selected ? "is-selected" : ""} ${routeStops.has(node.id) && !lockOverlay ? "is-route-stop" : ""} ${muted ? "is-muted" : ""} ${unreachable ? "is-unreachable" : ""} ${isCrime ? "is-crime" : ""}" role="button" tabindex="0" aria-pressed="${selected}" aria-label="Entrer dans ${name}, ${floorLabel(node.floor)}, ${type}" data-action="enter-room" data-id="${id}">
       <rect class="plan-room-card" x="${x - roomWidth / 2}" y="${y - roomHeight / 2}" width="${roomWidth}" height="${roomHeight}" rx="13" />
       <image class="plan-room-art" href="${roomImagePath(node)}" x="${x - roomWidth / 2 + 8}" y="${y - roomHeight / 2 + 8}" width="${roomWidth - 16}" height="68" preserveAspectRatio="xMidYMid slice" />
       <rect class="plan-room-index" x="${x - roomWidth / 2 + 14}" y="${y - roomHeight / 2 + 14}" width="28" height="24" rx="7" />
@@ -352,7 +398,7 @@ function renderTrajectoryPanel(trajectoryState, state, topology, f4Board) {
   };
 }
 
-export function renderTimeline(root, state, topologyState, trajectoryState, f4Board = null) {
+export function renderTimeline(root, state, topologyState, trajectoryState, f4Board = null, lockedDoorState = null) {
   const apiAvailable = topologyState.status === "ready";
   const topology = apiAvailable
     ? topologyState.data
@@ -369,6 +415,11 @@ export function renderTimeline(root, state, topologyState, trajectoryState, f4Bo
   }
   const trajectoryPanel = renderTrajectoryPanel(trajectoryState, state, topology, f4Board);
   const routePlaceIds = trajectoryPanel.journey?.routePlaceIds ?? [];
+  const lockedDoorPanel = apiAvailable && lockedDoorState
+    ? renderLockedDoorPanel(lockedDoorState, state, topology)
+    : { html: "", overlay: null };
+  const planMode = state.planMode === "locked-door" && lockedDoorPanel.overlay ? "locked-door" : "trajectory";
+  const lockOverlay = planMode === "locked-door" ? lockedDoorPanel.overlay : null;
   const floors = [...new Set(topology.nodes.map((room) => Number(room.floor)))].sort((a, b) => b - a);
   const activeFloor = state.mapFloor ?? "all";
   const floorTabs = [
@@ -398,9 +449,10 @@ export function renderTimeline(root, state, topologyState, trajectoryState, f4Bo
     <div class="view-header"><div><span class="section-overline">02 / ESPACE</span><h2>Plan des lieux</h2><p>Cliquez sur une pièce pour entrer et inspecter l’intérieur.</p></div><span class="stat-badge">${modeText}</span></div>
     <section class="place-experience">
       <div class="place-toolbar"><div class="floor-tabs" role="group" aria-label="Filtrer les niveaux">${floorTabs}</div><div class="place-stats"><span><strong>${topology.nodes.length}</strong> lieux</span><span><strong>${topology.edges.length}</strong> passages</span><span class="connectivity ${topology.connected ? "is-connected" : "is-disconnected"}"><i></i>${topology.connected ? "Connexe" : "À relier"}</span></div></div>
-      ${trajectoryPanel.html}
-      <div class="place-board-heading" id="f6-building-plan"><div><span class="section-overline">PLAN INTERACTIF</span><h3>Le bâtiment</h3></div><div class="map-legend"><span><i class="legend-room"></i> Pièce</span><span><i class="legend-link"></i> Passage</span>${routePlaceIds.length > 1 ? `<span><i class="legend-route"></i> Trajet le plus court</span>` : ""}</div></div>
-      <div class="place-map-frame">${renderPlan(topology, selectedRoom?.id, activeFloor, root.clientWidth < 860, routePlaceIds)}</div>
+      ${apiAvailable && lockedDoorState ? `<div class="plan-mode-tabs" role="tablist" aria-label="Énigmes du plan"><button type="button" role="tab" class="plan-mode-tab ${planMode === "trajectory" ? "is-active" : ""}" aria-selected="${planMode === "trajectory"}" data-action="select-plan-mode" data-id="trajectory">Les alibis tiennent-ils la route ?</button><button type="button" role="tab" class="plan-mode-tab ${planMode === "locked-door" ? "is-active" : ""}" aria-selected="${planMode === "locked-door"}" data-action="select-plan-mode" data-id="locked-door">La porte verrouillée</button></div>` : ""}
+      ${planMode === "locked-door" ? lockedDoorPanel.html : trajectoryPanel.html}
+      <div class="place-board-heading" id="f6-building-plan"><div><span class="section-overline">PLAN INTERACTIF</span><h3>Le bâtiment</h3></div><div class="map-legend"><span><i class="legend-room"></i> Pièce</span><span><i class="legend-link"></i> Passage</span>${lockOverlay ? `<span><i class="legend-locked"></i> Porte fermée</span><span><i class="legend-critical"></i> Passage critique</span><span><i class="legend-cut"></i> Pièce coupée</span>` : routePlaceIds.length > 1 ? `<span><i class="legend-route"></i> Trajet le plus court</span>` : ""}</div></div>
+      <div class="place-map-frame">${renderPlan(topology, selectedRoom?.id, activeFloor, root.clientWidth < 860, planMode === "trajectory" ? routePlaceIds : [], lockOverlay)}</div>
       <div class="place-footer"><div class="topology-status ${apiAvailable ? "is-live" : "is-demo"}" role="status"><span>${connectionMessage}</span>${apiAvailable ? "" : `<button type="button" data-action="retry-topology" ${topologyState.status === "loading" ? "disabled" : ""}>Réessayer</button>`}</div>
         ${selectedRoom ? `<aside class="place-detail"><div class="place-detail-main"><span class="section-overline">LIEU SÉLECTIONNÉ</span><h3>${escapeHtml(selectedRoom.name)}</h3><span>${escapeHtml(floorLabel(selectedRoom.floor))} · ${escapeHtml(selectedRoom.type)}</span></div><div class="place-neighbors"><span class="section-overline">ACCÈS DIRECTS</span><div>${neighbors.length ? neighbors.map((neighbor) => `<button type="button" class="neighbor-link" data-action="select-room" data-id="${escapeHtml(neighbor.id)}"><span>${escapeHtml(neighbor.name)}</span><strong>${Number.isFinite(neighbor.distance) ? `${neighbor.distance.toFixed(1)} m` : "?"}</strong></button>`).join("") : "<span class=\"no-neighbors\">Aucun passage direct.</span>"}</div></div></aside>` : ""}
       </div>

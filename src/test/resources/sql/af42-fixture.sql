@@ -7,13 +7,15 @@ INSERT INTO place (id, name, floor, type) VALUES
     ('r1', 'La scène', 0, 'lieu du drame'),
     ('r2', 'Les coulisses', 0, 'accès réservé'),
     ('r3', 'La loge 3', 1, 'loge des artistes'),
-    ('r4', 'La régie', 1, 'poste technique');
+    ('r4', 'La régie', 1, 'poste technique'),
+    ('r5', 'Le foyer', 0, 'accueil du public');
 
 INSERT INTO doorway (place_a_id, place_b_id, distance_metres) VALUES
     ('r1', 'r2', 5.5),
     ('r2', 'r3', 4.0),
     ('r2', 'r4', 8.5),
-    ('r3', 'r4', 6.0);
+    ('r3', 'r4', 6.0),
+    ('r1', 'r5', 7.0);
 
 INSERT INTO f4_declaration
     (id, seed, suspect_id, suspect_name, place_id, place_name, start_time, end_time, claims_alone)

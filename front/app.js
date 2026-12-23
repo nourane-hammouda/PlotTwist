@@ -1,7 +1,8 @@
 import { api } from "./api.js?v=f7-interface-recovery-1";
 import { createDemoTrajectories, investigation } from "./data.js?v=f6-game-5";
 import { renderSuspects } from "./suspects-view.js?v=f7-interface-recovery-1";
-import { renderTimeline } from "./timeline-view.js?v=places-layout-3";
+import { renderTimeline } from "./timeline-view.js?v=f2-locked-door-3";
+import { doorwayKey, NOBODY } from "./locked-door-view.js?v=f2-locked-door-3";
 import { renderClues } from "./clues-view.js";
 import { bindF4BoardInteractions, renderVerdict } from "./verdict-view.js?v=f7-interface-recovery-1";
 
@@ -19,6 +20,8 @@ let loadedTraceSeed = null;
 let loadingTraceSeed = null;
 let topologyState = { status: "idle", data: null, error: null };
 let trajectoryState = { status: "idle", data: null, error: null };
+let lockedDoorState = { status: "idle", puzzles: [], error: null, accessibility: null, verdict: null };
+let accessibilityRequestId = 0;
 let verdictDraft = null;
 let verdictError = "";
 
@@ -78,6 +81,81 @@ async function loadTraces() {
       render();
     }
   }
+}
+
+function currentLockedPuzzle() {
+  const { puzzles } = lockedDoorState;
+  return puzzles.find((puzzle) => puzzle.id === api.getState().lockedDoorPuzzleId) ?? puzzles[0] ?? null;
+}
+
+function loadLockedDoorPuzzles() {
+  if (lockedDoorState.status === "loading" || lockedDoorState.status === "ready") return;
+  lockedDoorState = { ...lockedDoorState, status: "loading", error: null };
+  api.get("/places/puzzles")
+    .then((puzzles) => {
+      if (!Array.isArray(puzzles)) throw new Error("La réponse API ne contient pas d’énigmes.");
+      lockedDoorState = { ...lockedDoorState, status: "ready", puzzles };
+      refreshAccessibility();
+    })
+    .catch((error) => {
+      lockedDoorState = { ...lockedDoorState, status: "error", error };
+      render();
+    });
+}
+
+function refreshAccessibility() {
+  const puzzle = currentLockedPuzzle();
+  const closed = api.getState().lockedDoorClosed ?? [];
+  if (!puzzle || closed.length === 0) {
+    lockedDoorState = { ...lockedDoorState, accessibility: null };
+    render();
+    return;
+  }
+  const requestId = ++accessibilityRequestId;
+  lockedDoorState = { ...lockedDoorState, accessibility: { status: "loading", data: null, error: null } };
+  render();
+  api.post("/places/accessibility", {
+    fromId: puzzle.crimePlaceId,
+    closedDoorways: closed.map((key) => {
+      const [fromId, toId] = key.split("::");
+      return { fromId, toId };
+    }),
+  })
+    .then((raw) => {
+      if (requestId !== accessibilityRequestId) return;
+      const criticalKeys = new Set(raw.criticalDoorways.map((door) => doorwayKey(door.fromId, door.toId)));
+      lockedDoorState = { ...lockedDoorState, accessibility: { status: "ready", data: { raw, criticalKeys }, error: null } };
+      render();
+    })
+    .catch((error) => {
+      if (requestId !== accessibilityRequestId) return;
+      lockedDoorState = { ...lockedDoorState, accessibility: { status: "error", data: null, error } };
+      render();
+    });
+}
+
+function submitLockedDoorAnswer() {
+  const puzzle = currentLockedPuzzle();
+  if (!puzzle) return;
+  const answer = api.getState().lockedDoorAnswer ?? [];
+  const suspectIds = answer.filter((id) => id !== NOBODY);
+  lockedDoorState = { ...lockedDoorState, verdict: { puzzleId: puzzle.id, status: "loading", data: null, error: null } };
+  render();
+  api.post(`/places/puzzles/${encodeURIComponent(puzzle.id)}/answer`, { suspectIds })
+    .then((data) => {
+      lockedDoorState = { ...lockedDoorState, verdict: { puzzleId: puzzle.id, status: "ready", data, error: null } };
+      render();
+    })
+    .catch((error) => {
+      lockedDoorState = { ...lockedDoorState, verdict: { puzzleId: puzzle.id, status: "error", data: null, error } };
+      render();
+    });
+}
+
+function resetLockedDoor(patch = {}) {
+  accessibilityRequestId += 1;
+  lockedDoorState = { ...lockedDoorState, accessibility: null, verdict: null };
+  api.update({ lockedDoorClosed: [], lockedDoorAnswer: [], ...patch });
 }
 
 function loadTopology() {
@@ -162,9 +240,10 @@ function render() {
   if (state.activeTab === "suspects") {
     renderSuspects(root, state);
   } else if (state.activeTab === "timeline") {
-    renderTimeline(root, state, topologyState, trajectoryState, f4BoardData);
+    renderTimeline(root, state, topologyState, trajectoryState, f4BoardData, lockedDoorState);
     if (topologyState.status === "idle") loadTopology();
     if (trajectoryState.status === "idle") loadTrajectories();
+    if (lockedDoorState.status === "idle") loadLockedDoorPuzzles();
   } else if (state.activeTab === "clues") {
     renderClues(root, {
       ...state,
@@ -298,6 +377,46 @@ document.addEventListener("click", (event) => {
   }
   if (action === "retry-topology") {
     loadTopology();
+    return;
+  }
+  if (action === "select-plan-mode") {
+    api.update({ planMode: id });
+    return;
+  }
+  if (action === "retry-locked-door") {
+    lockedDoorState = { ...lockedDoorState, status: "idle" };
+    loadLockedDoorPuzzles();
+    return;
+  }
+  if (action === "select-locked-puzzle") {
+    if (id !== currentLockedPuzzle()?.id) resetLockedDoor({ lockedDoorPuzzleId: id });
+    return;
+  }
+  if (action === "toggle-locked-door") {
+    const closed = new Set(api.getState().lockedDoorClosed ?? []);
+    if (closed.has(id)) closed.delete(id); else closed.add(id);
+    api.update({ lockedDoorClosed: [...closed] });
+    refreshAccessibility();
+    return;
+  }
+  if (action === "toggle-locked-suspect") {
+    let answer = new Set(api.getState().lockedDoorAnswer ?? []);
+    if (id === NOBODY) {
+      answer = answer.has(NOBODY) ? new Set() : new Set([NOBODY]);
+    } else {
+      answer.delete(NOBODY);
+      if (answer.has(id)) answer.delete(id); else answer.add(id);
+    }
+    lockedDoorState = { ...lockedDoorState, verdict: null };
+    api.update({ lockedDoorAnswer: [...answer] });
+    return;
+  }
+  if (action === "submit-locked-answer") {
+    submitLockedDoorAnswer();
+    return;
+  }
+  if (action === "reset-locked-door") {
+    resetLockedDoor();
     return;
   }
   if (action === "retry-f6") {

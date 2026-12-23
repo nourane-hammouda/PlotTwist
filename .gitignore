@@ -6,6 +6,8 @@ target/
 .idea/
 *.iml
 .vscode/
+.bloop/
+.metals/
 
 # Local environments and operating system files
 .venv/

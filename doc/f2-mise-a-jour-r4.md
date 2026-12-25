@@ -17,7 +17,7 @@ Ce document complète la fiche **F2 — Plan des lieux et topologie** du dossier
 ::: {.feature-sheet}
 ## F2 — Plan des lieux : « La porte verrouillée »
 
-**Version :** amélioration R4 de F2 (v0.1.0) · **Responsable :** Chaïma Mabrouki · **Branche :** `feature/f2-porte-verrouillee` · **Moyenne IA déclarée :** 59,5 %.
+**Version :** amélioration R4 de F2 (v0.1.0) · **Responsable :** Chaïma Mabrouki · **Branche :** `feature/f2-porte-verrouillee` · **Moyenne IA déclarée :** 67,5 %.
 
 ### 1. Objectif et valeur métier
 
@@ -127,13 +127,15 @@ Le dessin du plan a aussi été corrigé : sur un même étage, les pièces reli
 
 Le parcours a été vérifié dans l’application réelle (PostgreSQL 17) avec Chrome sans interface : bonne réponse, mauvaise réponse et réponse « Personne ».
 
+La CI GitHub Actions ne démarrait plus depuis le 11 décembre pour toutes les branches : `ci.yml` contenait deux blocs `jobs:`, reste d’une fusion. Le bloc en double, qui ne faisait que relancer les tests, a été supprimé ; le job `build` (`mvn verify`, Java 21) et le job `doc` restent inchangés.
+
 Limites : les deux énigmes sont écrites à la main ; les positions des suspects ne viennent pas encore des autres features ; la fermeture d’une porte n’alimente pas encore le carnet d’indices. Relier ces positions aux récits et aux trajets est une piste pour F10.
 
 ### 10. Usage de l’IA et compétences
 
 Les estimations sont déclaratives et utilisent les plafonds communs du dossier.
 
-La responsable a choisi d’améliorer F2 pour R4 à partir de la synthèse de l’enseignant, retenu le scénario « La porte verrouillée », décidé d’ajouter le foyer et l’analyse des passages critiques parmi les options proposées, puis validé le résultat dans l’application. Claude Code a proposé ces options, conçu le modèle et l’algorithme (masquage des portes, ponts), écrit le code back et front, écrit et lancé les tests, vérifié le parcours dans Chrome sans interface, corrigé le dessin du plan et rédigé cette fiche. La mise à jour n’a demandé aucun changement du pipeline CI/CD.
+La responsable a choisi d’améliorer F2 pour R4 à partir de la synthèse de l’enseignant, retenu le scénario « La porte verrouillée », décidé d’ajouter le foyer et l’analyse des passages critiques parmi les options proposées, puis validé le résultat dans l’application. Claude Code a proposé ces options, conçu le modèle et l’algorithme (masquage des portes, ponts), écrit le code back et front, écrit et lancé les tests, vérifié le parcours dans Chrome sans interface, corrigé le dessin du plan et rédigé cette fiche. Claude Code a aussi diagnostiqué pourquoi la CI GitHub Actions échouait pour toute l’équipe depuis le 11 décembre (un second bloc `jobs:` laissé par une fusion rendait `ci.yml` invalide) et l’a corrigée.
 
 ![Radar F2 R4 : part IA déclarée par compétence et plafonds communs](diagrams/f2-r4-part-ia.svg){.feature-radar}
 
@@ -146,9 +148,9 @@ La responsable a choisi d’améliorer F2 pour R4 à partir de la synthèse de l
 | Validation | 40 % | 25 % |
 | Code | 90 % | 90 % |
 | Tests | 85 % | 80 % |
-| CI/CD | 0 % | 60 % |
+| CI/CD | 80 % | 60 % |
 | Rédaction | 80 % | 60 % |
 | Débogage | 80 % | 60 % |
 
-La moyenne est de 59,5 %, contre 44,5 % pour F2 en v0.1.0. Huit compétences dépassent le plafond : la conception, la spécification et l’algorithmique (modèle et choix des ponts proposés par l’IA), l’idéation (options proposées par l’IA, choix humain), la validation et les tests (vérifications lancées par l’IA), la rédaction (fiche rédigée par l’IA) et le débogage (correction du dessin du plan). Les choix métier et la validation finale restent humains.
+La moyenne est de 67,5 %, contre 44,5 % pour F2 en v0.1.0. Neuf compétences dépassent le plafond : la conception, la spécification et l’algorithmique (modèle et choix des ponts proposés par l’IA), l’idéation (options proposées par l’IA, choix humain), la validation et les tests (vérifications lancées par l’IA), la rédaction (fiche rédigée par l’IA), le débogage (correction du dessin du plan) et le CI/CD (diagnostic et correction de `ci.yml`). Les choix métier et la validation finale restent humains.
 :::

@@ -1,9 +1,11 @@
 package fr.miage.plottwist.investigation.domain.model;
 
 import org.jgrapht.Graph;
+import org.jgrapht.alg.connectivity.BiconnectivityInspector;
 import org.jgrapht.alg.connectivity.ConnectivityInspector;
 import org.jgrapht.alg.shortestpath.DijkstraShortestPath;
 import org.jgrapht.graph.DefaultWeightedEdge;
+import org.jgrapht.graph.MaskSubgraph;
 import org.jgrapht.graph.SimpleWeightedGraph;
 import org.jgrapht.GraphPath;
 
@@ -153,8 +155,90 @@ public class SpatialGraph {
     }
 
     // -------------------------------------------------------------------------
+    // Portes verrouillées et passages critiques (F2 · « La porte verrouillée »)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Retourne tous les passages du plan.
+     */
+    public Set<DoorwayRef> getAllDoorways() {
+        return graph.edgeSet().stream()
+                .map(this::toRef)
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * Indique si un passage direct relie les deux pièces de {@code doorway}.
+     */
+    public boolean containsDoorway(DoorwayRef doorway) {
+        if (!containsPlace(doorway.first()) || !containsPlace(doorway.second())) {
+            return false;
+        }
+        return graph.getEdge(findOrThrow(doorway.first()), findOrThrow(doorway.second())) != null;
+    }
+
+    /**
+     * Analyse ce qui reste accessible depuis une pièce quand des passages sont fermés à clé.
+     *
+     * <p>Le plan est vu à travers un masque qui cache les passages fermés, sans copier le graphe.
+     * Les pièces atteignables forment la composante connexe de {@code from} dans ce plan masqué.
+     * Les passages critiques sont les ponts de ce même plan : fermer l'un d'eux en plus
+     * isolerait au moins une pièce.</p>
+     *
+     * @param from           pièce de départ
+     * @param closedDoorways passages fermés (peut être vide)
+     * @return le rapport d'accessibilité
+     * @throws IllegalArgumentException si la pièce de départ ou l'un des passages n'existe pas dans le plan
+     */
+    public AccessibilityReport analyzeAccessibility(PlaceId from, Set<DoorwayRef> closedDoorways) {
+        Place start = findOrThrow(from);
+        Set<DefaultWeightedEdge> closedEdges = closedDoorways.stream()
+                .map(this::edgeOrThrow)
+                .collect(Collectors.toSet());
+
+        Graph<Place, DefaultWeightedEdge> openPlan =
+                new MaskSubgraph<>(graph, place -> false, closedEdges::contains);
+
+        Set<PlaceId> reachable = new ConnectivityInspector<>(openPlan).connectedSetOf(start).stream()
+                .map(Place::id)
+                .collect(Collectors.toSet());
+        Set<PlaceId> unreachable = graph.vertexSet().stream()
+                .map(Place::id)
+                .filter(id -> !reachable.contains(id))
+                .collect(Collectors.toSet());
+        Set<DoorwayRef> critical = new BiconnectivityInspector<>(openPlan).getBridges().stream()
+                .map(this::toRef)
+                .collect(Collectors.toSet());
+
+        return new AccessibilityReport(from, closedDoorways, reachable, unreachable, critical);
+    }
+
+    /**
+     * Retourne les passages critiques du plan complet : ceux dont la fermeture, à elle seule,
+     * couperait le plan en deux (ponts du graphe).
+     */
+    public Set<DoorwayRef> getCriticalDoorways() {
+        return new BiconnectivityInspector<>(graph).getBridges().stream()
+                .map(this::toRef)
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    // -------------------------------------------------------------------------
     // Méthodes internes
     // -------------------------------------------------------------------------
+
+    private DoorwayRef toRef(DefaultWeightedEdge edge) {
+        return new DoorwayRef(graph.getEdgeSource(edge).id(), graph.getEdgeTarget(edge).id());
+    }
+
+    private DefaultWeightedEdge edgeOrThrow(DoorwayRef doorway) {
+        DefaultWeightedEdge edge = graph.getEdge(findOrThrow(doorway.first()), findOrThrow(doorway.second()));
+        if (edge == null) {
+            throw new IllegalArgumentException("Aucun passage direct entre "
+                    + doorway.first().value() + " et " + doorway.second().value());
+        }
+        return edge;
+    }
 
     private Place findOrThrow(PlaceId id) {
         return graph.vertexSet().stream()
